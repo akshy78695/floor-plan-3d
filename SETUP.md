@@ -1,0 +1,28 @@
+# Floor plan order site: setup
+
+Everything here is free. Orders land in your own Google Drive and Google Sheet, and you get an email for each one.
+
+## Files
+- `index.html`: the whole website (one file). Settings are at the top of its script, in `CONFIG`:
+  - `name`: business name shown on the site
+  - `backend`: the Google script link (step 1 below). Empty = preview mode, nothing is sent.
+  - `whatsapp`: your number with country code, digits only (e.g. 9198xxxxxxxx). Shows a WhatsApp button.
+  - `videos`: the two sample walkthroughs, as a YouTube video id or a file in `videos/` (under 90 MB each).
+- `apps-script/Code.gs`: the free order receiver that runs in your Google account.
+
+## 1. Google script (you do this once, about 5 minutes, easiest on a computer)
+1. Open script.google.com, signed in to the Google account that should receive orders. Press **New project**.
+2. Delete the sample code and paste all of `Code.gs`. Press **Save**.
+3. In the function menu at the top pick **setup**, press **Run**, and allow the permissions it asks for.
+   Google warns that the app isn't verified because it's your own script: press **Advanced**, then **Go to project**.
+4. Press **Deploy**, then **New deployment**. Type: **Web app**. Execute as: **Me**. Who has access: **Anyone**. Press **Deploy**.
+5. Copy the **Web app URL** (it ends with `/exec`) and send it to Claude.
+
+What you get in Drive: a folder **Floor plan orders**, one folder per order (floor plan, room photos, videos, and `order-details.txt`), and a sheet **Floor plan orders** with one row per order. Each finished order also emails you.
+
+Limits on a free Google account: 15 GB Drive space, about 100 emails a day, and about 35 MB per uploaded file (bigger room videos are refused with a message asking for a shorter clip or WhatsApp).
+
+## 2. Hosting (free): GitHub Pages
+A public repository with `index.html` at the top, and Pages turned on (Settings > Pages > Deploy from branch > main). The site is then at `https://<github-user>.github.io/<repo>/`. A custom domain can be added later.
+
+GitHub refuses files over 100 MB, so the 136 MB video goes on YouTube (and is embedded) or gets compressed first.
