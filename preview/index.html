@@ -618,7 +618,8 @@ const stage = $("stage");
 function load3D(){
   const s = document.createElement("script");
   s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-  s.async = true; s.onload = () => { try { scene3D(); } catch(e){ /* keep the drawn plan */ } };
+  s.async = true; s.onload = () => { try { scene3D(); } catch(e){ if (/debug/.test(location.search)) $("hint").textContent = "3D error: " + e.message; } };
+  s.onerror = () => { if (/debug/.test(location.search)) $("hint").textContent = "3D library did not load"; };
   document.body.appendChild(s);
 }
 const ioS = new IntersectionObserver(es => { if (es[0].isIntersecting){ ioS.disconnect(); setTimeout(load3D, 150); } });
@@ -627,7 +628,7 @@ ioS.observe(stage);
 function scene3D(){
   const T = window.THREE;
   const test = document.createElement("canvas");
-  if (!(test.getContext("webgl2") || test.getContext("webgl"))) return;
+  if (!(test.getContext("webgl2") || test.getContext("webgl"))){ if (/debug/.test(location.search)) $("hint").textContent = "No WebGL in this browser"; return; }
 
   const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
   const renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:"low-power"});
