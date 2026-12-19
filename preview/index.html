@@ -4,766 +4,193 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floor plan to 3D walkthrough</title>
-<meta name="claude:search" content="A minimal, premium order website for a floor plan to 3D home walkthrough service for brokers, builders and home buyers. A live Three.js scene shows a 1BHK floor plan rising into a furnished 3D home that tilts with the cursor and turns with a drag, with a Plan and 3D switch. Below are sample walkthroughs, a no-price budget note and a simple order form for the floor plan, room sizes and room photos.">
-<meta name="description" content="Send your floor plan and get a full HD 3D walkthrough video of your furnished home. For brokers, builders and home buyers.">
+<meta name="claude:search" content="A minimal, premium website for a floor plan to 3D home walkthrough service. A live, detailed 3D model of a furnished 1BHK flat builds itself, follows the cursor or phone tilt, turns with a drag and flies into the living room as you scroll. Below it is one short form for contact details, home type, the floor plan and optional room photos, with a Submit button.">
+<meta name="description" content="Send your floor plan and get a full HD 3D walkthrough of your furnished home.">
+<meta name="theme-color" content="#f3f1ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="vendor/three.module.min.js" as="script" crossorigin>
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f4f3ef,#0e0f12);--bg2:light-dark(#ffffff,#16181d);--ink:light-dark(#111214,#f1f1ee);--mute:light-dark(#6b6d72,#9a9ca3);
---line:light-dark(#e2e0da,#2a2d34);--acc:light-dark(#2f5bff,#6f8cff);--accink:#fff;--bad:light-dark(#c4262e,#ff8a8f);--ok:light-dark(#11804a,#5fd69a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f3f1ec;--card:#ffffff;--ink:#121212;--mute:#6f6e6a;--line:#e3e0d9;--bad:#c4262e;--ok:#1f8a54}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0 0 .45em}
-h1{font-size:clamp(38px,6.4vw,64px);letter-spacing:-.035em}
-h2{font-size:clamp(28px,4vw,42px)}
-h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
-p{margin:0 0 1em}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1;margin:0}
 a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
-header.sc{border-color:var(--line)}
-header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
-.brand{font-family:"Inter Tight",sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
-.brand i{width:18px;height:18px;border:2px solid var(--ink);border-radius:4px;transform:rotate(45deg) scale(.85);display:inline-block}
-nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 6px}
-nav a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid transparent;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(0,0,0,.14)}
 .btn:active{transform:scale(.98)}
-.btn.dark{background:var(--ink);color:var(--bg)}
-.btn.line{border-color:var(--line);background:var(--bg2)}
+.btn svg{transition:transform .25s}
+.btn:hover svg{transform:translateX(3px)}
 .btn[disabled]{opacity:.5;cursor:wait}
 
-/* hero */
-.hero{padding:40px 0 24px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
-.hero p{font-size:18px;color:var(--mute);max-width:30em}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.stage{position:relative;height:min(620px,72vh);min-height:380px;border-radius:28px;background:radial-gradient(120% 90% at 50% 30%,var(--bg2),var(--bg));overflow:hidden;border:1px solid var(--line)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-.stage canvas:active{cursor:grabbing}
-.stage .fallback{position:absolute;inset:12%;width:76%;height:76%}
-.stage.live .fallback{display:none}
-.seg{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);z-index:2}
-.seg button{border:0;background:transparent;min-height:40px;min-width:64px;padding:0 16px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.hint{position:absolute;top:16px;left:18px;font-size:13px;color:var(--mute);z-index:2}
-.lbl{position:absolute;left:0;top:0;pointer-events:none;font-size:12px;font-weight:600;white-space:nowrap;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--bg2) 85%,transparent);border:1px solid var(--line);opacity:0;transition:opacity .5s;z-index:1}
-.lbl span{color:var(--mute);font-weight:500;margin-left:4px}
-.stage.live .lbl.on{opacity:1}
+header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px);pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font-family:"Inter Tight",sans-serif;font-weight:600;font-size:17px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.brand i{width:14px;height:14px;border:2px solid currentColor;transform:rotate(45deg);display:inline-block}
+header .btn{min-height:42px;padding:0 18px;font-size:14px;background:rgba(18,18,18,.92);backdrop-filter:blur(8px)}
 
-/* sections */
-section{padding:72px 0}
-.kicker{color:var(--mute);font-size:15px;margin-bottom:10px}
-.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:28px}
-.who div{padding:26px 24px 0 0}
-.who div+div{padding-left:24px;border-left:1px solid var(--line)}
-.who p{color:var(--mute);margin:0}
-.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
-.vid .frame{aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#15171c;position:relative;border:1px solid var(--line)}
-.vid .frame video,.vid .frame iframe,.vid .frame svg{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.vid .cap{padding:12px 4px;font-weight:600}
-.vid .cap span{color:var(--mute);font-weight:400;margin-left:8px}
-.note{font-size:14px;color:var(--mute);margin-top:10px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 0;padding:0;list-style:none}
-.steps li{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:24px}
-.steps b{display:block;font-family:"Inter Tight",sans-serif;font-weight:600;font-size:19px;margin-bottom:6px}
-.steps p{color:var(--mute);margin:0}
-.steps em{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);font-size:14px;margin-bottom:18px;color:var(--mute)}
-.price{text-align:center}
-.price h2{max-width:16em;margin-inline:auto}
-.price p{color:var(--mute);font-size:18px;max-width:34em;margin:0 auto}
+/* hero: the 3D home stays on screen while the page scrolls */
+#hero{position:relative;height:240vh}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stick canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity 1s ease}
+.stick canvas.on{opacity:1}
+.stick canvas:active{cursor:grabbing}
+.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:opacity 1s ease}
+.poster.off{opacity:0}
+.copy{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(28px,8vh,88px);max-width:560px;z-index:2;will-change:transform,opacity}
+.copy h1{font-size:clamp(44px,7.4vw,92px);letter-spacing:-.045em}
+.copy p{margin:18px 0 26px;color:var(--mute);font-size:17px}
+.end{position:absolute;left:0;right:0;bottom:clamp(28px,8vh,80px);text-align:center;z-index:2;opacity:0;transform:translateY(20px);pointer-events:none}
+.end.show{pointer-events:auto}
+.end h2{font-size:clamp(30px,4.6vw,54px);margin-bottom:22px;text-shadow:0 1px 24px rgba(243,241,236,.9)}
+.cue{position:absolute;right:clamp(20px,4vw,40px);bottom:clamp(28px,8vh,88px);z-index:2;width:1px;height:56px;background:var(--line);overflow:hidden}
+.cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 2s infinite}
+@keyframes cue{to{top:100%}}
 
 /* form */
-.order .head{max-width:640px}
-.order .head p{color:var(--mute);font-size:18px}
-form{margin-top:28px;max-width:760px}
-fieldset{border:1px solid var(--line);background:var(--bg2);border-radius:24px;padding:24px;margin:0 0 14px;min-width:0}
-legend{float:left;width:100%;font-family:"Inter Tight",sans-serif;font-weight:600;font-size:20px;letter-spacing:-.01em;margin-bottom:4px;padding:0}
-legend small{font-family:Inter,sans-serif;font-weight:400;font-size:14px;color:var(--mute);margin-left:6px}
-legend+*{clear:both}
-.hintx{color:var(--mute);font-size:15px;margin:0 0 14px;clear:both}
-label.f{display:block;font-weight:500;font-size:14px;color:var(--mute);margin:14px 0 6px}
-input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:16px;transition:border-color .2s}
-textarea{min-height:96px;resize:vertical}
-input:focus,textarea:focus{border-color:var(--ink);outline:none}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#order{padding:clamp(72px,12vh,140px) 20px 100px;display:grid;place-items:center}
+.panel{width:100%;max-width:620px}
+.panel h2{font-size:clamp(34px,5vw,56px);margin-bottom:34px}
+form{display:grid;gap:22px}
+.f label,.lab{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:8px}
+input[type=text],input[type=tel],input[type=number],textarea{width:100%;min-height:54px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 2px;font-size:18px;transition:border-color .25s}
+textarea{min-height:54px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{position:relative}
-.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);font-weight:500;background:var(--bg);transition:background .2s,color .2s}
-.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chips input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
-.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-.cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 16px;font-weight:500;background:var(--bg)}
-.cnt div{display:flex;align-items:center;gap:2px}
-.cnt button{width:44px;height:44px;border-radius:12px;border:0;background:transparent;font-size:20px;cursor:pointer}
-.cnt button:hover{background:var(--bg2)}
-.cnt output{min-width:22px;text-align:center;font-weight:600}
-.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1px dashed var(--mute);border-radius:18px;padding:28px 16px;background:var(--bg);cursor:pointer;font-weight:600;transition:background .2s}
-.drop small{font-weight:400;color:var(--mute)}
-.drop.over{background:var(--line)}
+.chips input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;transition:background .2s,color .2s,border-color .2s}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
+.drop{position:relative;display:flex;align-items:center;gap:16px;border:1px dashed #bdb9b0;border-radius:18px;padding:20px;background:var(--card);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop b{display:block;font-weight:600}
+.drop small{color:var(--mute)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
-.drop:focus-within{outline:2px solid var(--acc);outline-offset:3px}
-.files{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
-.files li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px;font-size:14px}
+.drop:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.drop .ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.files{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.files li{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 4px 6px 14px;background:var(--card);border-radius:12px}
 .files li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.files li em{font-style:normal;color:var(--mute);flex:none}
-.files button{border:0;background:transparent;width:40px;height:40px;border-radius:8px;cursor:pointer;font-size:18px;color:var(--mute)}
-.rooms{display:grid;gap:10px}
-.room{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
-.room h3{margin:0 0 8px;font-size:16px}
-.size{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-.size input{width:88px;flex:none;min-height:44px;background:var(--bg2)}
-.size span{color:var(--mute)}
-.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.add{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);font-weight:500;font-size:14px;cursor:pointer;background:var(--bg2)}
+.files li em{font-style:normal;color:var(--mute)}
+.files button{border:0;background:transparent;width:40px;height:40px;border-radius:8px;font-size:18px;color:var(--mute);cursor:pointer}
+details.more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}
+details.more summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:500}
+details.more summary::after{content:"+";font-size:22px;color:var(--mute)}
+details.more[open] summary::after{content:"−"}
+.rooms{display:grid;gap:12px;padding:6px 0 16px}
+.room{background:var(--card);border-radius:16px;padding:14px 16px}
+.room h3{font-size:15px;letter-spacing:-.01em;margin-bottom:8px}
+.size{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.size input{width:80px;flex:none;min-height:44px;font-size:16px}
+.add{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:10px 8px 0 0;border-radius:99px;border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
 .add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.add:focus-within{outline:2px solid var(--acc);outline-offset:3px}
-.err{color:var(--bad);font-weight:500;font-size:14px;margin:6px 0 0;display:none}
+.add:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;display:none}
 .bad>.err{display:block}
 .bad input[type=text],.bad input[type=tel],.bad input[type=number]{border-color:var(--bad)}
 .bad .drop{border-color:var(--bad)}
-.private{font-size:14px;color:var(--mute);margin:14px 0 0}
-.send{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
-.send .btn{min-height:56px;font-size:17px;padding:0 32px}
-.prog{display:none;margin-top:16px}
+.send{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+.send .btn{min-height:58px;padding:0 40px;font-size:16px}
+.prog{display:none;margin-top:6px}
 .prog.on{display:block}
-.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar{height:3px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
-.prog p{margin:8px 0 0;font-size:15px}
-.done{display:none;text-align:center;padding:40px 20px;border:1px solid var(--line);border-radius:24px;background:var(--bg2)}
+.prog p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.done{display:none;text-align:center;padding:30px 0}
 .done.on{display:block}
-.done svg{margin:0 auto 14px;display:block}
-.done .id{font-family:"Inter Tight",sans-serif;font-size:22px;border:1px solid var(--line);display:inline-block;padding:6px 16px;border-radius:12px;margin:4px 0 14px}
-.closed{border:1px solid var(--line);border-radius:24px;background:var(--bg2);padding:32px 24px}
-.closed p{color:var(--mute);margin:0 0 16px}
-.faq{max-width:760px}
-.faq details{border-top:1px solid var(--line);padding:18px 0}
-.faq details:last-child{border-bottom:1px solid var(--line)}
-.faq summary{font-weight:600;cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq summary::after{content:"+";color:var(--mute);font-weight:400;font-size:22px;line-height:1}
-.faq details[open] summary::after{content:"−"}
-.faq p{margin:10px 0 0;color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--mute)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
-.wa{position:fixed;right:16px;bottom:16px;z-index:6;width:54px;height:54px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.done h3{font-size:30px;margin:16px 0 10px}
+.done p{color:var(--mute);margin:0 0 6px}
+.done .id{font-family:"Inter Tight",sans-serif;font-size:20px;color:var(--ink);margin:10px 0 24px}
+.closed{text-align:center;color:var(--mute)}
+.closed h3{color:var(--ink);font-size:24px;margin-bottom:10px}
+footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)}
+.wa{position:fixed;right:16px;bottom:16px;z-index:9;width:52px;height:52px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .wa[hidden]{display:none}
-.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
-.rv.in{opacity:1;transform:none}
-
-@media(max-width:860px){
- .hero{padding-top:20px}
- .hero .wrap{grid-template-columns:minmax(0,1fr)}
- .stage{height:58vh;min-height:360px}
- .who{grid-template-columns:minmax(0,1fr);border-top:0}
- .who div,.who div+div{padding:20px 0;border-left:0;border-top:1px solid var(--line)}
- .steps,.vids{grid-template-columns:minmax(0,1fr)}
- nav{display:none}
-}
-@media(max-width:520px){
- .grid2,.counts{grid-template-columns:minmax(0,1fr)}
- fieldset{padding:18px;border-radius:20px}
- section{padding:56px 0}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.copy p{font-size:16px}.cue{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cue::after{animation:none}}
 </style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
-
-<header id="hdr">
- <div class="wrap">
-  <a class="brand" href="#top"><i></i><span id="brandName">Home in 3D</span></a>
-  <nav><a href="#samples">Samples</a> <a href="#how">How it works</a></nav>
-  <a class="btn dark" href="#order" style="min-height:42px;padding:0 18px">Send floor plan</a>
- </div>
+<header>
+ <a class="brand" href="#top"><i></i><span id="brandName">Home in 3D</span></a>
+ <a class="btn" href="#order">Start</a>
 </header>
 
 <main id="top">
-<div class="hero">
- <div class="wrap">
-  <div>
-   <h1>Your floor plan, as a home you can walk through.</h1>
-   <p>Send us the plan. We build it in 3D, furnish every room, and send you a full HD walkthrough video on WhatsApp.</p>
-   <div class="acts">
-    <a class="btn dark" href="#order">Send your floor plan</a>
-    <a class="btn line" href="#samples">Watch a sample</a>
+ <section id="hero" aria-label="A 3D model of a furnished 1BHK flat">
+  <div class="stick" id="stick">
+   <picture><source media="(min-aspect-ratio: 5/4)" srcset="poster-wide.jpg"><img class="poster" id="poster" src="poster-mobile.jpg" alt="A furnished 1BHK flat shown in 3D from above"></picture>
+   <div class="copy" id="copy">
+    <h1>Your floor plan,<br>built in 3D.</h1>
+    <p>Full HD walkthroughs. Priced for your budget.</p>
+    <a class="btn" href="#order">Get started <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
    </div>
+   <div class="end" id="end">
+    <h2>Every room, furnished.</h2>
+    <a class="btn" href="#order" tabindex="-1" id="endBtn">Send your floor plan</a>
+   </div>
+   <span class="cue" aria-hidden="true"></span>
   </div>
-  <div class="stage" id="stage">
-   <span class="hint" id="hint">Sample 1BHK · drag to turn</span>
-   <svg class="fallback" viewBox="0 0 300 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" opacity=".55"><path d="M10 10h280v200H10z"/><path d="M122 10v70m0 30v20M10 130h70m30 0h78v80M188 130v-30h102"/></g></svg>
-   <div class="seg" role="group" aria-label="View">
-    <button type="button" id="vPlan" aria-pressed="false">Plan</button>
-    <button type="button" id="v3d" aria-pressed="true">3D</button>
-   </div>
-  </div>
- </div>
-</div>
+ </section>
 
-<section>
- <div class="wrap rv">
-  <h2>Made for the people who sell, build and buy homes.</h2>
-  <div class="who">
-   <div><h3>Brokers</h3><p>Show a furnished flat on WhatsApp, even when it's empty or far away.</p></div>
-   <div><h3>Builders</h3><p>Give buyers a walkthrough of flats that are still being built.</p></div>
-   <div><h3>Home buyers</h3><p>See how your sofa, bed and dining table fit before you buy them.</p></div>
-  </div>
- </div>
-</section>
-
-<section id="samples">
- <div class="wrap rv">
-  <h2>Sample walkthroughs</h2>
-  <p class="kicker">Real Mumbai-area floor plans, in full HD.</p>
-  <div class="vids" id="vids"></div>
-  <p class="note" id="vidNote" hidden>The two walkthrough videos show here once they're online.</p>
- </div>
-</section>
-
-<section id="how">
- <div class="wrap rv">
-  <h2>How it works</h2>
-  <ol class="steps">
-   <li><em>1</em><b>Send your floor plan</b><p>A photo, scan or PDF with room sizes. Room photos help, but are optional.</p></li>
-   <li><em>2</em><b>We build it in 3D</b><p>Walls, doors, windows and furniture, matched to your plan.</p></li>
-   <li><em>3</em><b>Get your video</b><p>On WhatsApp, in full HD. Ask for changes and share it with anyone.</p></li>
-  </ol>
- </div>
-</section>
-
-<section class="price">
- <div class="wrap rv">
-  <h2>Priced to fit your budget.</h2>
-  <p>The price depends on the size of your home and the detail you want, so it can vary. We confirm it with you on WhatsApp before we start.</p>
- </div>
-</section>
-
-<section class="order" id="order">
- <div class="wrap">
-  <div class="head rv">
-   <h2>Send your floor plan</h2>
-   <p>About 2 minutes. Only the floor plan and your WhatsApp number are needed.</p>
-  </div>
-
-  <form id="form" novalidate>
-   <div id="formBody">
-   <fieldset>
-    <legend>About you</legend>
-    <div class="grid2">
-     <div id="w-name"><label class="f" for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name"><p class="err">Please add your name.</p></div>
-     <div id="w-phone"><label class="f" for="phone">WhatsApp number</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="98765 43210"><p class="err">Please add a 10-digit mobile number.</p></div>
-     <div><label class="f" for="email">Email (optional)</label><input type="email" id="email" name="email" autocomplete="email"></div>
-     <div><label class="f" for="city">City or area (optional)</label><input type="text" id="city" name="city" placeholder="Virar West"></div>
-    </div>
-    <label class="f">I am a</label>
-    <div class="chips" id="roleChips"></div>
-   </fieldset>
-
-   <fieldset>
-    <legend>Your home</legend>
-    <p class="hintx">Pick the type, then change the room counts if needed.</p>
-    <div class="chips" id="typeChips"></div>
-    <div class="counts" id="counts"></div>
-   </fieldset>
-
-   <fieldset id="w-plan">
-    <legend>Floor plan</legend>
-    <p class="hintx">A clear photo, scan or PDF. Hand-drawn is fine too.</p>
-    <label class="drop" id="planDrop">
-     <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 23V7m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 22v6h24v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-     Add floor plan
-     <small>Photo or PDF, more than one page is fine</small>
-     <input type="file" id="planFile" accept="image/*,application/pdf" multiple>
-    </label>
-    <ul class="files" id="planList"></ul>
-    <p class="err">Please add your floor plan.</p>
-    <div id="w-sizes">
-     <label class="f">Does your plan show the room sizes?</label>
-     <div class="chips" id="sizeChips"></div>
-     <p class="err">Please choose one.</p>
-    </div>
-   </fieldset>
-
-   <fieldset>
-    <legend>Rooms</legend>
-    <p class="hintx" id="roomHint"></p>
-    <div class="rooms" id="rooms"></div>
-   </fieldset>
-
-   <fieldset>
-    <legend>Your style <small>optional</small></legend>
-    <div class="chips" id="styleChips"></div>
-    <label class="f" for="notes">Anything else?</label>
-    <textarea id="notes" name="notes" placeholder="For example: L-shaped sofa in the hall, study table in the bedroom"></textarea>
-   </fieldset>
-
-   <div class="send">
-    <button class="btn dark" type="submit" id="sendBtn">Send my floor plan</button>
-   </div>
-   <p class="err" id="formErr" style="display:none"></p>
-   <div class="prog" id="prog"><div class="bar"><i id="barFill"></i></div><p id="progText">Sending…</p></div>
-   <p class="private">We use your plan only to make your video. The video is a design idea, not a construction drawing.</p>
-   </div>
-
-   <div class="done" id="done">
-    <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ok)"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h3 style="font-size:24px">Thanks, we have your floor plan</h3>
-    <p>Your order number</p>
-    <div class="id" id="orderId"></div>
-    <p id="doneText"></p>
-    <p class="note" id="demoNote" hidden>Preview only: nothing was sent.</p>
-    <button class="btn line" type="button" id="again">Send another plan</button>
-   </div>
-  </form>
- </div>
-</section>
-
-<section>
- <div class="wrap faq rv">
-  <h2>Questions</h2>
-  <details><summary>I don't have a floor plan. What can I do?</summary><p>Draw the home on paper with each room's length and width, take a clear photo, and send that.</p></details>
-  <details><summary>Do I need exact measurements?</summary><p>Close is fine. Sizes in feet for each room help us get the furniture right. If your plan has no sizes, you can type them in the form.</p></details>
-  <details><summary>Can I ask for changes?</summary><p>Yes. Once you see the video, tell us on WhatsApp what you'd like changed.</p></details>
-  <details><summary>Who sees my floor plan?</summary><p>Only us. We use it to make your video and don't share it.</p></details>
- </div>
-</section>
-</main>
-
-<footer>
- <div class="wrap"><span id="footName"></span><span id="footContact"></span></div>
-</footer>
-
-<a class="wa" id="waBtn" hidden aria-label="Chat on WhatsApp" target="_blank" rel="noopener">
- <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3z" fill="#fff"/><path d="M11.6 9.6c.3 0 .6 0 .8.6l1.1 2.6c.1.3 0 .6-.2.8l-.8.9c-.2.2-.2.5 0 .7a9 9 0 0 0 4.3 3.7c.3.1.5 0 .7-.2l1-1.2c.2-.3.5-.3.8-.2l2.6 1.2c.3.2.5.3.5.6 0 .8-.4 2.3-2.4 2.6-1.4.2-3.2-.2-6-2s-4.1-4.6-4.4-5.4c-.6-1.5-.3-3.1.9-3.9.3-.3.7-.3 1-.3z" fill="#25d366"/></svg>
-</a>
-
-<script>
-{
-/* ===== Settings: change these before going live ===== */
-const CONFIG = {
-  name: "Home in 3D",                 // business name shown on the site
-  backend: "",                        // Google Apps Script web app URL (ends with /exec). Empty = no orders yet.
-  whatsapp: "",                       // WhatsApp number with country code, digits only, e.g. "919876543210"
-  doneText: "We'll message you on WhatsApp with the price before we start.",
-  videos: [
-    // For each sample: youtube: "VIDEO_ID", or src: "videos/file.mp4" (keep each file under 90 MB)
-    { title: "Mumbai 1BHK", sub: "Full HD walkthrough", youtube: "", src: "" },
-    { title: "Virar 1BHK",  sub: "Full HD walkthrough", youtube: "", src: "" }
-  ],
-  maxVideoMB: 35,
-  maxFileMB: 25
-};
-/* ==================================================== */
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const ROLES = ["Broker", "Builder", "Buying a home", "Other"];
-const TYPES = {
-  "1RK":  {bed:0, hall:1, kitchen:1, bath:1, dining:0, balcony:0},
-  "1BHK": {bed:1, hall:1, kitchen:1, bath:1, dining:0, balcony:0},
-  "2BHK": {bed:2, hall:1, kitchen:1, bath:2, dining:0, balcony:1},
-  "3BHK": {bed:3, hall:1, kitchen:1, bath:3, dining:1, balcony:1},
-  "Bigger": {bed:4, hall:1, kitchen:1, bath:4, dining:1, balcony:2}
-};
-const KINDS = [
-  {k:"bed", one:"Bedroom", label:"Bedrooms"},
-  {k:"hall", one:"Hall / living room", label:"Hall / living room"},
-  {k:"kitchen", one:"Kitchen", label:"Kitchen"},
-  {k:"bath", one:"Bathroom", label:"Bathrooms"},
-  {k:"dining", one:"Dining area", label:"Dining area"},
-  {k:"balcony", one:"Balcony", label:"Balcony"}
-];
-const STYLES = ["Modern", "Simple and light", "Warm wood", "Indian traditional", "Luxury"];
-
-let S = {name:"", phone:"", email:"", city:"", role:"", type:"1BHK", counts:{...TYPES["1BHK"]}, plansizes:"", sizes:{}, styles:[], notes:""};
-const F = {plan: [], rooms: {}};
-
-/* ---------- header and reveal ---------- */
-addEventListener("scroll", () => $("hdr").classList.toggle("sc", scrollY > 8), {passive:true});
-const ioR = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); ioR.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
-document.querySelectorAll(".rv").forEach(el => ioR.observe(el));
-
-/* ---------- form ---------- */
-function chipGroup(el, name, items, isMulti, getVal, onPick){
-  el.innerHTML = items.map((t,i) => `<label><input type="${isMulti?"checkbox":"radio"}" name="${name}" id="${name}-${i}" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("");
-  el.querySelectorAll("input").forEach(inp => {
-    inp.checked = isMulti ? getVal().includes(inp.value) : getVal() === inp.value;
-    inp.addEventListener("change", () => onPick(inp.value, inp.checked));
-  });
-}
-function roomList(){
-  const out = [];
-  for (const {k, one} of KINDS){ const n = S.counts[k] || 0; for (let i=1; i<=n; i++) out.push({key:`${k}-${i}`, name: n>1 ? `${one} ${i}` : one}); }
-  return out;
-}
-const mb = b => b >= 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1, Math.round(b/1024))+" KB";
-const fileItems = (arr, where) => arr.map((f,i) => `<li><span>${esc(f.name)}</span><em>${mb(f.size)}</em><button type="button" aria-label="Remove ${esc(f.name)}" data-rm="${where}" data-i="${i}">×</button></li>`).join("");
-
-function drawCounts(){
-  $("counts").innerHTML = KINDS.map(({k,label}) => `<div class="cnt"><span>${label}</span><div><button type="button" data-c="${k}" data-d="-1" aria-label="One less ${label}">−</button><output id="c-${k}">${S.counts[k]}</output><button type="button" data-c="${k}" data-d="1" aria-label="One more ${label}">+</button></div></div>`).join("");
-}
-function drawRooms(){
-  const need = S.plansizes === "No";
-  $("roomHint").textContent = (need ? "Please type each room's size in feet. Photos and videos are optional." : "Photos and videos are optional. They help us match your walls, floor and windows.")
-    + ` Keep each video short, under ${CONFIG.maxVideoMB} MB (about 20 seconds).`;
-  const list = roomList();
-  if (!list.length){ $("rooms").innerHTML = `<p class="hintx">Add at least one room above.</p>`; return; }
-  $("rooms").innerHTML = list.map(r => {
-    const sz = S.sizes[r.key] || {l:"", w:""};
-    const fr = F.rooms[r.key] || {photos:[], video:null};
-    const files = fr.photos.concat(fr.video ? [fr.video] : []);
-    return `<div class="room" id="w-room-${r.key}">
-      <h3>${esc(r.name)}</h3>
-      <div class="size"><span>Size${need?"":" (optional)"}</span>
-        <input type="number" inputmode="decimal" min="1" max="99" step="0.5" id="l-${r.key}" data-sz="${r.key}" data-p="l" value="${esc(sz.l)}" aria-label="${esc(r.name)} length in feet" placeholder="10"><span>×</span>
-        <input type="number" inputmode="decimal" min="1" max="99" step="0.5" id="w-${r.key}" data-sz="${r.key}" data-p="w" value="${esc(sz.w)}" aria-label="${esc(r.name)} width in feet" placeholder="12"><span>ft</span></div>
-      <p class="err">Please add this room's size.</p>
-      <div class="addrow">
-        <label class="add">+ Photos<input type="file" accept="image/*" multiple data-room="${r.key}" data-kind="photos" aria-label="Add photos of ${esc(r.name)}"></label>
-        <label class="add">+ Video<input type="file" accept="video/*" data-room="${r.key}" data-kind="video" aria-label="Add a video of ${esc(r.name)}"></label>
+ <section id="order">
+  <div class="panel">
+   <h2>Your details</h2>
+   <form id="form" novalidate>
+    <div id="formBody">
+     <div style="display:grid;gap:22px">
+      <div class="row">
+       <div class="f" id="w-name"><label for="name">Name</label><input type="text" id="name" autocomplete="name"><p class="err">Please add your name.</p></div>
+       <div class="f" id="w-phone"><label for="phone">WhatsApp number</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="98765 43210"><p class="err">Please add a 10-digit mobile number.</p></div>
       </div>
-      <ul class="files">${fileItems(files, "room:"+r.key)}</ul>
-    </div>`;
-  }).join("");
-}
-function drawPlan(){ $("planList").innerHTML = fileItems(F.plan, "plan"); }
-function drawAll(){
-  ["name","phone","email","city","notes"].forEach(id => { $(id).value = S[id] || ""; });
-  chipGroup($("roleChips"), "role", ROLES, false, () => S.role, v => { S.role = v; });
-  chipGroup($("typeChips"), "htype", Object.keys(TYPES), false, () => S.type, v => { S.type = v; S.counts = {...TYPES[v]}; drawCounts(); drawRooms(); });
-  chipGroup($("sizeChips"), "plansizes", ["Yes", "No, I'll type them"], false, () => S.plansizes === "No" ? "No, I'll type them" : S.plansizes, v => { S.plansizes = v.startsWith("No") ? "No" : "Yes"; $("w-sizes").classList.remove("bad"); drawRooms(); });
-  chipGroup($("styleChips"), "style", STYLES, true, () => S.styles, (v,on) => { S.styles = on ? [...new Set([...S.styles, v])] : S.styles.filter(x => x!==v); });
-  drawCounts(); drawRooms(); drawPlan();
-}
-const hot = window.claude && window.claude.hot;
-if (hot) hot.snapshot(() => S);
-const setErr = (id, on) => { const el = $(id); if (el) el.classList.toggle("bad", !!on); };
-function showFormErr(t){ const e = $("formErr"); e.textContent = t; e.style.display = t ? "block" : "none"; }
-function addFiles(list, files, kind){
-  const tooBig = [];
-  for (const f of files){
-    const lim = (kind === "video" ? CONFIG.maxVideoMB : CONFIG.maxFileMB) * 1048576;
-    if (!f.type.startsWith("image/") && f.size > lim){ tooBig.push(f.name); continue; }
-    list.push(f);
-  }
-  showFormErr(!tooBig.length ? "" : kind === "video"
-    ? `This video is too big (over ${CONFIG.maxVideoMB} MB): ${tooBig.join(", ")}. Please send a shorter clip, about 20 seconds, or send it on WhatsApp after this form.`
-    : `This file is too big (over ${CONFIG.maxFileMB} MB): ${tooBig.join(", ")}.`);
-}
-
-$("form").addEventListener("input", e => {
-  const t = e.target;
-  if (["name","phone","email","city","notes"].includes(t.id)){ S[t.id] = t.value; setErr("w-"+t.id, false); }
-  if (t.dataset.sz){ const k = t.dataset.sz; S.sizes[k] = S.sizes[k] || {l:"", w:""}; S.sizes[k][t.dataset.p] = t.value; setErr("w-room-"+k, false); }
-});
-$("form").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.c){
-    const k = b.dataset.c; const max = k === "hall" || k === "kitchen" ? 3 : 6;
-    S.counts[k] = Math.min(max, Math.max(0, (S.counts[k]||0) + Number(b.dataset.d)));
-    $("c-"+k).textContent = S.counts[k]; drawRooms();
-  }
-  if (b.dataset.rm){
-    const i = Number(b.dataset.i);
-    if (b.dataset.rm === "plan"){ F.plan.splice(i,1); drawPlan(); }
-    else { const key = b.dataset.rm.slice(5); const fr = F.rooms[key]; if (i < fr.photos.length) fr.photos.splice(i,1); else fr.video = null; drawRooms(); }
-  }
-});
-$("form").addEventListener("change", e => {
-  const t = e.target;
-  if (t.id === "planFile"){ addFiles(F.plan, t.files, "plan"); t.value = ""; drawPlan(); setErr("w-plan", false); }
-  if (t.dataset.room){
-    const key = t.dataset.room; F.rooms[key] = F.rooms[key] || {photos:[], video:null};
-    if (t.dataset.kind === "photos") addFiles(F.rooms[key].photos, t.files, "photos");
-    else { const tmp = []; addFiles(tmp, t.files, "video"); if (tmp[0]) F.rooms[key].video = tmp[0]; }
-    t.value = ""; drawRooms();
-  }
-});
-const drop = $("planDrop");
-["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", e => { addFiles(F.plan, e.dataTransfer.files, "plan"); drawPlan(); setErr("w-plan", false); });
-
-function phoneDigits(p){ let d = String(p).replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); if (d.length === 11 && d.startsWith("0")) d = d.slice(1); return d; }
-function validate(){
-  const bad = [];
-  if (!S.name.trim()) bad.push("w-name");
-  if (!/^[6-9]\d{9}$/.test(phoneDigits(S.phone))) bad.push("w-phone");
-  if (!F.plan.length) bad.push("w-plan");
-  if (!S.plansizes) bad.push("w-sizes");
-  if (S.plansizes === "No") for (const r of roomList()){ const s = S.sizes[r.key] || {}; if (!(Number(s.l) > 0 && Number(s.w) > 0)) bad.push("w-room-"+r.key); }
-  ["w-name","w-phone","w-plan","w-sizes"].forEach(id => setErr(id, bad.includes(id)));
-  roomList().forEach(r => setErr("w-room-"+r.key, bad.includes("w-room-"+r.key)));
-  if (!roomList().length){ showFormErr("Please add at least one room in Your home."); return false; }
-  if (bad.length){ const el = $(bad[0]); el.scrollIntoView({block:"center", behavior: REDUCED ? "auto" : "smooth"}); const f = el.querySelector("input"); if (f && f.type !== "file") f.focus({preventScroll:true}); showFormErr("Please fill in the marked parts."); return false; }
-  showFormErr(""); return true;
-}
-function orderId(){
-  const d = new Date(); const p = n => String(n).padStart(2,"0");
-  const r = Array.from(crypto.getRandomValues(new Uint8Array(4)), x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
-  return `FP-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${r}`;
-}
-async function shrink(file, maxSide, q){
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
-  try {
-    const bmp = await createImageBitmap(file);
-    const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-    if (s === 1 && file.size < 2.5*1048576) return file;
-    const c = document.createElement("canvas"); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {type:"image/jpeg"});
-  } catch(e){ return file; }
-}
-const toB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
-function post(body, onProg){
-  return new Promise((res, rej) => {
-    const x = new XMLHttpRequest();
-    x.open("POST", CONFIG.backend);
-    x.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-    x.upload.onprogress = e => { if (e.lengthComputable && onProg) onProg(e.loaded/e.total); };
-    x.onload = () => { try { const j = JSON.parse(x.responseText); j.ok ? res(j) : rej(new Error(j.error || "Upload failed")); } catch(e){ rej(new Error("The server didn't answer properly.")); } };
-    x.onerror = () => rej(new Error("No internet connection, or the server is busy."));
-    x.timeout = 300000; x.ontimeout = () => rej(new Error("The upload took too long."));
-    x.send(JSON.stringify(body));
-  });
-}
-function summary(){
-  const rooms = roomList().map(r => { const s = S.sizes[r.key] || {}; const fr = F.rooms[r.key] || {photos:[], video:null}; return {name:r.name, size: (s.l && s.w) ? `${s.l} x ${s.w} ft` : "", photos: fr.photos.length, video: !!fr.video}; });
-  return {name:S.name.trim(), phone:phoneDigits(S.phone), email:S.email.trim(), city:S.city.trim(), role:S.role, homeType:S.type, counts:S.counts, planShowsSizes:S.plansizes, rooms, styles:S.styles, notes:S.notes.trim()};
-}
-async function send(){
-  const id = orderId(); const jobs = [];
-  F.plan.forEach((f,i) => jobs.push({f, label:`Floor plan ${i+1}`, side:3000, q:.92}));
-  for (const r of roomList()){ const fr = F.rooms[r.key]; if (!fr) continue; fr.photos.forEach((f,i) => jobs.push({f, label:`${r.name} photo ${i+1}`, side:2000, q:.85})); if (fr.video) jobs.push({f:fr.video, label:`${r.name} video`}); }
-  const total = jobs.length + 2; let step = 0;
-  const bar = p => { $("barFill").style.width = Math.round(((step + p) / total) * 100) + "%"; };
-  const say = t => { $("progText").textContent = t; };
-  $("sendBtn").disabled = true; $("prog").classList.add("on"); showFormErr(""); bar(0);
-  if (!CONFIG.backend){
-    for (step = 0; step < total; step++){ say(step < jobs.length ? `Sending file ${step+1} of ${jobs.length}…` : "Finishing…"); bar(0); await new Promise(r => setTimeout(r, 350)); }
-    return finish(id, true);
-  }
-  try {
-    say("Starting your order…");
-    await post({action:"start", order:id, details:summary()}); step++; bar(0);
-    for (let i=0; i<jobs.length; i++){
-      const j = jobs[i]; say(`Sending file ${i+1} of ${jobs.length}: ${j.label}`);
-      const file = j.side ? await shrink(j.f, j.side, j.q) : j.f;
-      const data = await toB64(file);
-      await post({action:"file", order:id, label:j.label, name:file.name, mime:file.type || "application/octet-stream", data}, p => bar(p));
-      step++; bar(0);
-    }
-    say("Finishing…"); await post({action:"finish", order:id, files:jobs.length}); step++; bar(0);
-    finish(id, false);
-  } catch(err){
-    $("sendBtn").disabled = false; $("prog").classList.remove("on");
-    showFormErr(`Sorry, it didn't send: ${err.message} Please try again${CONFIG.whatsapp ? ", or send your plan on WhatsApp" : ""}.`);
-  }
-}
-function finish(id, demo){
-  $("formBody").hidden = true; $("done").classList.add("on");
-  $("orderId").textContent = id; $("doneText").textContent = CONFIG.doneText; $("demoNote").hidden = !demo;
-  $("done").scrollIntoView({block:"center"});
-}
-$("form").addEventListener("submit", e => { e.preventDefault(); if (validate()) send(); });
-$("again").addEventListener("click", () => {
-  S = {name:S.name, phone:S.phone, email:S.email, city:S.city, role:S.role, type:"1BHK", counts:{...TYPES["1BHK"]}, plansizes:"", sizes:{}, styles:[], notes:""};
-  F.plan = []; F.rooms = {};
-  $("formBody").hidden = false; $("done").classList.remove("on"); $("sendBtn").disabled = false; $("prog").classList.remove("on");
-  drawAll(); $("order").scrollIntoView({block:"start"});
-});
-
-/* ---------- videos, name, WhatsApp ---------- */
-function drawVideos(){
-  const poster = t => `<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#15171c"/><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"><path d="M60 40h200v100H60z"/><path d="M140 40v55M60 95h50m30 0h120"/></g><circle cx="160" cy="90" r="24" fill="#fff" fill-opacity=".92"/><path d="M154 78l18 12-18 12z" fill="#15171c"/></svg>`;
-  let missing = false;
-  $("vids").innerHTML = CONFIG.videos.map(v => {
-    let media;
-    if (v.youtube) media = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}?rel=0" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    else if (v.src) media = `<video controls playsinline preload="metadata" src="${esc(v.src)}"></video>`;
-    else { media = poster(v.title); missing = true; }
-    return `<div class="vid"><div class="frame">${media}</div><div class="cap">${esc(v.title)}<span>${esc(v.sub)}</span></div></div>`;
-  }).join("");
-  $("vidNote").hidden = !missing;
-}
-document.title = CONFIG.name + " | Floor plan to 3D walkthrough";
-$("brandName").textContent = CONFIG.name;
-$("footName").textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
-if (CONFIG.whatsapp){
-  const link = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I'd like a 3D walkthrough of my floor plan.")}`;
-  $("waBtn").href = link; $("waBtn").hidden = false;
-  $("footContact").innerHTML = `WhatsApp <a href="${link}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a>`;
-}
-const PREVIEW = !!window.claude;
-if (!CONFIG.backend && !PREVIEW){
-  $("formBody").innerHTML = `<div class="closed"><h3>Online orders open soon</h3><p>${CONFIG.whatsapp ? "Until then, send your floor plan to us on WhatsApp." : "Please check back in a little while."}</p>`
-    + (CONFIG.whatsapp ? `<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${esc(CONFIG.whatsapp)}">Send on WhatsApp</a>` : "") + `</div>`;
-}
-const start = d => { if (d && d.counts) S = Object.assign(S, d); if ($("name")) drawAll(); drawVideos(); };
-if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
-
-/* ---------- live 3D home (Three.js, loaded after the page) ---------- */
-const stage = $("stage");
-function load3D(){
-  const s = document.createElement("script");
-  s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-  s.async = true; s.onload = () => { try { scene3D(); } catch(e){ if (/debug/.test(location.search)) $("hint").textContent = "3D error: " + e.message; } };
-  s.onerror = () => { if (/debug/.test(location.search)) $("hint").textContent = "3D library did not load"; };
-  document.body.appendChild(s);
-}
-const ioS = new IntersectionObserver(es => { if (es[0].isIntersecting){ ioS.disconnect(); setTimeout(load3D, 150); } });
-ioS.observe(stage);
-
-function scene3D(){
-  const T = window.THREE;
-  const test = document.createElement("canvas");
-  if (!(test.getContext("webgl2") || test.getContext("webgl"))){ if (/debug/.test(location.search)) $("hint").textContent = "No WebGL in this browser"; return; }
-
-  const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
-  const renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.outputEncoding = T.sRGBEncoding;
-  stage.prepend(renderer.domElement);
-
-  const scene = new T.Scene();
-  const cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
-  scene.add(new T.HemisphereLight(0xffffff, 0xd8d2c8, 0.85));
-  const sun = new T.DirectionalLight(0xfff4e6, 0.9);
-  sun.position.set(6, 11, 5); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
-  Object.assign(sun.shadow.camera, {left:-8, right:8, top:8, bottom:-8, near:1, far:30});
-  scene.add(sun);
-
-  const M = (c, r=0.85) => new T.MeshStandardMaterial({color:c, roughness:r, metalness:0});
-  const box = (w,h,d,mat,x,y,z,parent) => { const m = new T.Mesh(new T.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; (parent||scene).add(m); return m; };
-
-  /* floor and plan lines */
-  const floorMat = M(0xe9e4da, 0.95);
-  const floor = new T.Mesh(new T.PlaneGeometry(10.4, 7.4), floorMat);
-  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
-  const woodMat = M(0xd2b48f, 0.8);
-  [[-3,-1.5,4,4],[2,-1.5,6,4],[3,2,4,3],[-0.75,2,3.5,3]].forEach(([x,z,w,d]) => { const p = new T.Mesh(new T.PlaneGeometry(w-.1,d-.1), woodMat); p.rotation.x = -Math.PI/2; p.position.set(x,0.005,z); p.receiveShadow = true; scene.add(p); });
-
-  /* walls: [x1,z1,x2,z2]; gaps are doors */
-  const H = 2.4, TH = 0.14;
-  const segs = [
-    [-5,-3.5,5,-3.5],[-5,3.5,5,3.5],[-5,-3.5,-5,3.5],[5,-3.5,5,3.5],
-    [-1,-3.5,-1,-1.3],[-1,-0.3,-1,0.5],
-    [-5,0.5,-4.3,0.5],[-3.5,0.5,-0.7,0.5],[0.3,0.5,1,0.5],
-    [-2.5,0.5,-2.5,3.5],[1,0.5,1,1.2],[1,2.5,1,3.5]
-  ];
-  const wallMat = M(0xfbfaf7, 0.9);
-  const walls = segs.map(([x1,z1,x2,z2]) => {
-    const len = Math.hypot(x2-x1, z2-z1) + (x1===x2 || z1===z2 ? TH : 0);
-    const g = new T.BoxGeometry(x1===x2 ? TH : len, H, x1===x2 ? len : TH); g.translate(0, H/2, 0);
-    const m = new T.Mesh(g, wallMat); m.position.set((x1+x2)/2, 0, (z1+z2)/2); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
-  });
-  const lineMat = new T.LineBasicMaterial({color:0x2a2b2e, transparent:true, opacity:.55});
-  segs.forEach(([x1,z1,x2,z2]) => { const g = new T.BufferGeometry().setFromPoints([new T.Vector3(x1,0.02,z1), new T.Vector3(x2,0.02,z2)]); scene.add(new T.Line(g, lineMat)); });
-
-  /* furniture, each group grows in after the walls */
-  const fur = [];
-  const grp = (x,z,ry=0) => { const g = new T.Group(); g.position.set(x,0,z); g.rotation.y = ry; scene.add(g); fur.push(g); return g; };
-  const fabric = M(0x3d4a63, 0.95), fabric2 = M(0xe7e2d8, 1), oak = M(0xb88a5e, 0.7), dark2 = M(0x2b2c30, 0.6), white = M(0xf3f1ec, 0.6), green = M(0x5f7d5a, 1), accent = M(0x2f5bff, 0.9);
-  /* bedroom */
-  let g = grp(-3.2,-2.2); box(2.0,0.45,1.7,fabric2,0,0.225,0,g); box(2.1,0.9,0.12,oak,0,0.45,-0.9,g); box(1.6,0.12,0.5,white,0,0.5,-0.55,g); box(1.9,0.06,1.0,fabric,0,0.48,0.3,g);
-  g = grp(-1.5,-2.6,Math.PI/2); box(1.4,2.0,0.55,oak,0,1.0,0,g);
-  /* hall */
-  g = grp(2,-2.7); box(2.6,0.42,0.9,fabric,0,0.21,0,g); box(2.6,0.5,0.2,fabric,0,0.62,-0.35,g); box(0.2,0.55,0.9,fabric,-1.3,0.28,0,g); box(0.2,0.55,0.9,fabric,1.3,0.28,0,g);
-  g = grp(2,-1.4); box(1.1,0.32,0.6,oak,0,0.16,0,g);
-  const rug = new T.Mesh(new T.PlaneGeometry(2.6,1.8), accent); rug.rotation.x = -Math.PI/2; rug.position.set(2,0.012,-1.6); rug.receiveShadow = true; scene.add(rug); rug.visible = false;
-  g = grp(2,0.25); box(2.2,0.45,0.4,dark2,0,0.25,0,g); box(1.5,0.85,0.05,M(0x111111,0.3),0,1.0,0.05,g);
-  g = grp(4.4,-0.6); box(0.35,0.4,0.35,white,0,0.2,0,g); { const leaf = new T.Mesh(new T.SphereGeometry(0.38,16,12), green); leaf.position.y = 0.75; leaf.castShadow = true; g.add(leaf); }
-  /* dining */
-  g = grp(3,2.1); box(1.5,0.06,0.85,oak,0,0.74,0,g); [[-.65,-.35],[.65,-.35],[-.65,.35],[.65,.35]].forEach(([a,b]) => box(0.06,0.72,0.06,oak,a,0.36,b,g));
-  [[-0.4,-0.7],[0.4,-0.7],[-0.4,0.7],[0.4,0.7]].forEach(([a,b]) => { box(0.42,0.05,0.42,fabric2,a,0.45,b,g); box(0.42,0.45,0.05,fabric2,a,0.7,b+(b<0?-0.19:0.19),g); });
-  /* kitchen */
-  g = grp(-0.75,3.15); box(3.2,0.9,0.6,white,0,0.45,0,g); box(3.2,0.04,0.64,dark2,0,0.92,0,g); box(3.2,0.6,0.35,white,0,1.9,0.12,g);
-  g = grp(0.7,1.6,Math.PI/2); box(1.6,0.9,0.6,white,0,0.45,0,g); box(1.6,0.04,0.64,dark2,0,0.92,0,g);
-  /* bath */
-  g = grp(-3.75,2.8); box(1.6,0.55,0.75,white,0,0.28,0,g);
-  g = grp(-4.55,1.3); box(0.45,0.4,0.6,white,0,0.2,0,g);
-
-  fur.forEach(f => f.scale.setScalar(REDUCED ? 1 : 0.001));
-  walls.forEach(w => { w.scale.y = REDUCED ? 1 : 0.001; });
-
-  /* room labels */
-  const LBL = [["Bedroom","10' × 13'",-3,-1.3],["Hall","13' × 13'",2.2,-2],["Kitchen","11' × 10'",-0.75,2],["Dining","13' × 10'",3,1.4],["Bath","8' × 10'",-3.75,2]];
-  const lbls = LBL.map(([n,s]) => { const d = document.createElement("div"); d.className = "lbl"; d.innerHTML = `${n}<span>${s}</span>`; stage.appendChild(d); return d; });
-  const v3 = new T.Vector3();
-
-  /* view state */
-  let mode = 1, grow = REDUCED ? 1 : 0, furn = REDUCED ? 1 : 0, t0 = performance.now();
-  let az = -0.55, el = 0.95, tAz = az, tEl = el, px = 0, py = 0, drag = null, lastInput = 0;
-  const setMode = m => { mode = m; $("v3d").setAttribute("aria-pressed", m === 1); $("vPlan").setAttribute("aria-pressed", m === 0); lastInput = performance.now(); };
-  $("v3d").addEventListener("click", () => setMode(1));
-  $("vPlan").addEventListener("click", () => setMode(0));
-
-  const cv = renderer.domElement;
-  cv.addEventListener("pointermove", e => {
-    const r = cv.getBoundingClientRect();
-    if (drag){ tAz = drag.az - (e.clientX - drag.x) / r.width * 3.2; lastInput = performance.now(); return; }
-    if (e.pointerType === "mouse"){ px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5; }
-  });
-  cv.addEventListener("pointerdown", e => { drag = {x:e.clientX, az:tAz}; lastInput = performance.now(); $("hint").style.opacity = 0; });
-  addEventListener("pointerup", () => { drag = null; });
-  cv.addEventListener("pointerleave", () => { px = py = 0; });
-
-  const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
-
-  let prev = performance.now();
-  let visible = true, running = false;
-  const ioV = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running){ running = true; prev = performance.now(); requestAnimationFrame(frame); } });
-  ioV.observe(stage);
-
-  const ease = x => 1 - Math.pow(1 - x, 3);
-  const colorize = () => { floorMat.color.set(dark() ? 0x2a2c31 : 0xe9e4da); wallMat.color.set(dark() ? 0xd9d7d2 : 0xfbfaf7); lineMat.color.set(dark() ? 0xe8e8e8 : 0x2a2b2e); };
-  colorize(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colorize);
-  new MutationObserver(colorize).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
-
-  stage.classList.add("live");
-  function frame(now){
-    if (!visible){ running = false; return; }
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    const since = (now - t0) / 1000;
-    if (!REDUCED){ grow = Math.min(1, Math.max(0, (since - 0.3) / 1.6)); furn = Math.min(1, Math.max(0, (since - 1.4) / 1.2)); }
-    const wallTarget = mode ? ease(grow) : 0.04;
-    walls.forEach(w => { w.scale.y += (Math.max(0.001, wallTarget) - w.scale.y) * (REDUCED ? 1 : 0.12); });
-    const ft = mode ? ease(furn) : 0.0;
-    fur.forEach((f,i) => { const k = Math.max(0.001, Math.min(1, ft * 1.4 - i * 0.03)); f.scale.setScalar(f.scale.x + (k - f.scale.x) * (REDUCED ? 1 : 0.15)); });
-    rug.visible = ft > 0.5;
-    if (!drag && !REDUCED && now - lastInput > 2500) tAz += dt * 0.12;
-    const elT = mode ? 0.92 - py * 0.25 : 1.45;
-    tEl += (elT - tEl) * 0.08;
-    az += (tAz + px * 0.5 - az) * 0.07; el += (tEl - el) * 0.07;
-    const half = Math.min(Math.atan(Math.tan(16 * Math.PI / 180) * cam.aspect), 16 * Math.PI / 180);
-    const R = Math.min(34, Math.max(15, 6.4 / Math.tan(half)));
-    cam.position.set(Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, Math.cos(az) * Math.cos(el) * R);
-    cam.lookAt(0, 0.3, 0.2);
-    renderer.render(scene, cam);
-    const w = stage.clientWidth, h = stage.clientHeight;
-    LBL.forEach(([, , x, z], i) => {
-      v3.set(x, mode ? H * 0.02 + 0.05 : 0.05, z).project(cam);
-      const d = lbls[i]; d.classList.toggle("on", grow > 0.95 && v3.z < 1);
-      d.style.transform = `translate(${(v3.x * .5 + .5) * w}px, ${(-v3.y * .5 + .5) * h}px) translate(-50%,-50%)`;
-    });
-    requestAnimationFrame(frame);
-  }
-}
-}
-</script>
+      <div><span class="lab">I am a</span><div class="chips" id="roleChips"></div></div>
+      <div><span class="lab">Home</span><div class="chips" id="typeChips"></div></div>
+      <div id="w-plan">
+       <span class="lab">Floor plan</span>
+       <label class="drop" id="planDrop">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14V3M5.5 7.5 10 3l4.5 4.5M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><b>Add your floor plan</b><small>Photo or PDF, with room sizes</small></span>
+        <input type="file" id="planFile" accept="image/*,application/pdf" multiple>
+       </label>
+       <ul class="files" id="planList"></ul>
+       <p class="err">Please add your floor plan.</p>
+      </div>
+      <div id="w-sizes"><span class="lab">Does the plan show room sizes?</span><div class="chips" id="sizeChips"></div><p class="err">Please choose one.</p></div>
+      <details class="more" id="more">
+       <summary id="moreSum">Room sizes and photos (optional)</summary>
+       <div class="rooms" id="rooms"></div>
+      </details>
+      <div class="f"><label for="notes">Anything else (optional)</label><textarea id="notes" rows="1"></textarea></div>
+     </div>
+     <div class="send" style="margin-top:28px">
+      <button class="btn" type="submit" id="sendBtn">Submit <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="note">We reply on WhatsApp with the price before we start.</p>
+     </div>
+     <p class="err" id="formErr" style="display:none"></p>
+     <div class="prog" id="prog"><div class="bar"><i id="barFill"></i></div><p id="progText">Sending…</p></div>
+    </div>
+    <div class="done" id="done">
+     <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M16 27l7 7 13-15" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <h3>Thank you.</h3>
+     <p id="doneText"></p>
+     <div class="id" id="orderId"></div>
+     <p class="note" id="demoNote" hidden>Preview only: nothing was sent.</p>
+     <button class="btn" type="button" id="again" style="margin-top:12px">Send another</button>
+    </div>
+   </form>
+  </div>
+ </section>
+</main>
+<footer><span id="footName"></span><span id="footContact"></span></footer>
+<a class="wa" id="waBtn" hidden aria-label="Chat on WhatsApp" target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3z" fill="#fff"/><path d="M11.6 9.6c.3 0 .6 0 .8.6l1.1 2.6c.1.3 0 .6-.2.8l-.8.9c-.2.2-.2.5 0 .7a9 9 0 0 0 4.3 3.7c.3.1.5 0 .7-.2l1-1.2c.2-.3.5-.3.8-.2l2.6 1.2c.3.2.5.3.5.6 0 .8-.4 2.3-2.4 2.6-1.4.2-3.2-.2-6-2s-4.1-4.6-4.4-5.4c-.6-1.5-.3-3.1.9-3.9.3-.3.7-.3 1-.3z" fill="#25d366"/></svg></a>
+<script type="module" src="app.js"></script>
 </body>
 </html>
