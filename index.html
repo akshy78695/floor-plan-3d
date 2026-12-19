@@ -45,7 +45,7 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
 .tags li{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
 .pic{width:100%;height:auto;display:block}
-.pic .ln{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.2s ease forwards}
+.pic .ln{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw 2.2s ease forwards}
 .pic .thin{stroke-width:1.6;opacity:.75}
 .pic text{fill:#fff;font:600 13px Manrope,sans-serif}
 .pic .phone{opacity:0;transform:translateY(16px);animation:up .9s 1.6s ease forwards}
@@ -185,10 +185,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   </div>
   <svg class="pic" viewBox="0 0 560 420" role="img" aria-label="A 1BHK floor plan with room sizes, next to a phone playing the 3D walkthrough">
    <g>
-    <path class="ln" d="M30 40h300v300H30z"/>
-    <path class="ln" d="M170 40v150M30 190h140M170 250v90M230 190h100M230 190v60"/>
-    <path class="ln thin" d="M170 190h30M170 190v30M110 190a30 30 0 0 1 30-30"/>
-    <path class="ln thin" d="M60 300h70v24H60zM250 60h56v40h-56zM50 60h80v56H50z"/>
+    <path pathLength="100" class="ln" d="M30 40h300v300H30z"/>
+    <path pathLength="100" class="ln" d="M170 40v150M30 190h140M170 250v90M230 190h100M230 190v60"/>
+    <path pathLength="100" class="ln thin" d="M170 190h30M170 190v30M110 190a30 30 0 0 1 30-30"/>
+    <path pathLength="100" class="ln thin" d="M60 300h70v24H60zM250 60h56v40h-56zM50 60h80v56H50z"/>
     <text x="48" y="140">Bedroom</text><text x="48" y="158" opacity=".8">10' × 11'</text>
     <text x="190" y="140">Hall</text><text x="190" y="158" opacity=".8">11' × 14'</text>
     <text x="48" y="232">Kitchen</text><text x="48" y="250" opacity=".8">7' × 8'</text>
