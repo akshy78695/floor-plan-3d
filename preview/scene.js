@@ -394,7 +394,7 @@ export function createHome(opts) {
 export function cameraFor(p, az, aspect) {
   const fov = 30, halfV = fov / 2 * Math.PI / 180, halfW = Math.atan(Math.tan(halfV) * aspect);
   const e = p * p * (3 - 2 * p);
-  const R0 = Math.min(44, (aspect > 1 ? 7.4 : 6.2) / Math.tan(Math.min(halfW, halfV)));
+  const R0 = Math.min(44, (aspect > 1 ? 7.4 : 6.9) / Math.tan(Math.min(halfW, halfV)));
   const R = R0 + (Math.min(R0, 13) * 0.6 - R0) * e;
   const el = 0.98 + (0.55 - 0.98) * e;
   const target = new THREE.Vector3(0 + 2.0 * e, 0.2 + 0.45 * e, 0.25 - 2.15 * e);

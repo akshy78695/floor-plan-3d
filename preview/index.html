@@ -41,6 +41,8 @@ header .btn{min-height:42px;padding:0 18px;font-size:14px;background:rgba(18,18,
 .stick canvas:active{cursor:grabbing}
 .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:opacity 1s ease}
 .poster.off{opacity:0}
+.stick::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,var(--bg) 22%,rgba(243,241,236,0));pointer-events:none;z-index:1}
+@media(min-aspect-ratio:5/4){.stick::after{height:34%;background:linear-gradient(to top,rgba(243,241,236,.85),rgba(243,241,236,0))}}
 .copy{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(28px,8vh,88px);max-width:560px;z-index:2;will-change:transform,opacity}
 .copy h1{font-size:clamp(44px,7.4vw,92px);letter-spacing:-.045em}
 .copy p{margin:18px 0 26px;color:var(--mute);font-size:17px}

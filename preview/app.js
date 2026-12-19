@@ -253,7 +253,7 @@ async function boot3D() {
   const resize = () => {
     w = stick.clientWidth; h = stick.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
     /* on wide screens move the home to the right of the headline */
-    if (w / h > 1.25) cam.setViewOffset(w, h, -w * 0.14, h * 0.03, w, h); else cam.setViewOffset(w, h, 0, -h * 0.06, w, h);
+    if (w / h > 1.25) cam.setViewOffset(w, h, -w * 0.14, h * 0.03, w, h); else cam.setViewOffset(w, h, 0, h * 0.13, w, h);
     cam.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(stick); resize();
