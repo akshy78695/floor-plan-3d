@@ -749,7 +749,8 @@ function scene3D(){
     const elT = mode ? 0.92 - py * 0.25 : 1.45;
     tEl += (elT - tEl) * 0.08;
     az += (tAz + px * 0.5 - az) * 0.07; el += (tEl - el) * 0.07;
-    const R = stage.clientWidth < 600 ? 19 : 16.5;
+    const half = Math.min(Math.atan(Math.tan(16 * Math.PI / 180) * cam.aspect), 16 * Math.PI / 180);
+    const R = Math.min(34, Math.max(15, 6.4 / Math.tan(half)));
     cam.position.set(Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, Math.cos(az) * Math.cos(el) * R);
     cam.lookAt(0, 0.3, 0.2);
     renderer.render(scene, cam);
