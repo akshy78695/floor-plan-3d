@@ -125,7 +125,8 @@ async function loadFlat(name) {
   const tok = ++loadToken;
   const L = $('#load'); L.style.display = 'flex'; L.style.opacity = 1; $('#fill').style.width = '0%';
   document.querySelectorAll('#flats button').forEach((b) => b.classList.toggle('on', b.dataset.flat === name));
-  history.replaceState(null, '', `?flat=${name}`);
+  const qs = new URLSearchParams(location.search); qs.set('flat', name);
+  history.replaceState(null, '', `?${qs}`);
   const meta = await (await fetch(`models/${name}.json`)).json();
   const gltf = await new Promise((res, rej) => loader.load(`models/${name}.glb`, res, (e) => {
     if (e.total) { $('#fill').style.width = `${(100 * e.loaded / e.total).toFixed(0)}%`; $('#size').textContent = `${(e.total / 1048576).toFixed(1)} MB`; }
@@ -154,7 +155,7 @@ async function loadFlat(name) {
   for (let i = 0; i < raw.length; i++) d[i] = raw.charCodeAt(i);
   const box = new THREE.Box3().setFromObject(root);
   F = { name, root, ceil, hits, FZ: meta.FZ, H: meta.H, rooms: meta.rooms, sizes: meta.sizes || {}, spots: meta.spots, grid: { ...meta.grid, d }, box };
-  buildRooms();
+  buildRooms(); setBook();
   // start in the living room, facing its most open direction
   startView();
   path = null; endYaw = null; ring.visible = false;
@@ -221,22 +222,88 @@ function placeAt(x, z, faceYaw) {
   pos.set(x, z); yaw = faceYaw ?? openYaw(x, z); pitch = -0.06;
 }
 
-// ---------- room chips + top-view labels
+// ---------- room chips + numbered top-view labels
 const nice = (n) => n === 'W.C.' ? 'W.C.' : n.charAt(0) + n.slice(1).toLowerCase();
-let labels = [];
+const num = (k) => String(k + 1).padStart(2, '0');
+let labels = [], roomNo = {};
 function buildRooms() {
   const box = $('#rooms'); box.innerHTML = '';
-  labels.forEach((l) => l.el.remove()); labels = [];
-  for (const [name, s] of Object.entries(F.spots)) {
-    const b = document.createElement('button'); b.textContent = nice(name); b.dataset.room = name;
-    b.onclick = () => goRoom(name); box.appendChild(b);
-    const r = F.rooms[name]; if (!r) continue;
+  labels.forEach((l) => l.el.remove()); labels = []; roomNo = {};
+  Object.keys(F.spots).forEach((name, k) => {
+    roomNo[name] = num(k);
+    const b = document.createElement('button'); b.dataset.room = name;
+    const bn = document.createElement('b'); bn.textContent = num(k); b.append(bn, nice(name));
+    b.onclick = () => (mode === 'top' ? openCard(name) : goRoom(name)); box.appendChild(b);
+    const r = F.rooms[name]; if (!r) return;
     const el = document.createElement('div'); el.className = 'label';
-    const sz = F.sizes[name]; el.innerHTML = `${nice(name).toUpperCase()}${sz ? `<span>${sz[0]} × ${sz[1]}</span>` : ''}`;
-    el.onclick = () => goRoom(name); document.body.appendChild(el);
+    const ln = document.createElement('b'); ln.textContent = num(k); el.append(ln, nice(name).toUpperCase());
+    el.onclick = () => openCard(name); document.body.appendChild(el);
     labels.push({ el, p: new THREE.Vector3((r[0] + r[2]) / 2, F.FZ + 0.2, -(r[1] + r[3]) / 2) });
-  }
+  });
 }
+
+// ---------- room card (tap a number in Top view)
+const FLAT_NAME = { mumbai: 'Mumbai 1BHK', virar: 'Virar 1BHK' };
+const DESC = {
+  mumbai: {
+    LIVING: 'TV wall, sofa and a full-width sliding window.',
+    KITCHEN: 'L-shaped counter with hob, chimney and fridge space.',
+    FOYER: 'Shoe cabinet with a round mirror as you walk in.',
+    TOILET: 'Separate W.C., so the bath stays free.',
+    BEDROOM: 'Double bed, a desk and AC.',
+    BATH: 'Shower, basin and a lit mirror.',
+  },
+  virar: {
+    LIVING: 'TV wall, sofa and a small round table.',
+    KITCHEN: 'Counter with hob and chimney, plus fridge space.',
+    BATH: 'Bath area with a window.',
+    'W.C.': 'Separate W.C. next to the bath.',
+    BEDROOM: 'Double bed with a door to the balcony.',
+  },
+};
+const feet = (t) => { const m = /(\d+)'(\d+)?/.exec(t || ''); return m ? +m[1] + (+(m[2] || 0)) / 12 : 0; };
+let cardRoom = null;
+function openCard(name) {
+  cardRoom = name; hideHint();
+  const sz = F.sizes[name], img = $('#cardImg');
+  img.style.display = ''; img.onerror = () => (img.style.display = 'none');
+  img.src = `rooms/${F.name}-${name.toLowerCase().replace(/[^a-z]/g, '')}.jpg`;
+  img.alt = `${nice(name)} of the ${FLAT_NAME[F.name] || 'flat'}`;
+  $('#cardK').textContent = `${(FLAT_NAME[F.name] || '').toUpperCase()} · ROOM ${roomNo[name] || ''}`;
+  $('#cardName').textContent = nice(name);
+  const area = sz ? Math.round(feet(sz[0]) * feet(sz[1])) : 0;
+  $('#cardSz').textContent = sz ? `${sz[0]} × ${sz[1]}${area ? ` · about ${area} sq ft` : ''}` : '';
+  $('#cardP').textContent = DESC[F.name]?.[name] || '';
+  $('#cardBook').href = bookLink(nice(name));
+  $('#card').classList.add('on');
+}
+function closeCard() { $('#card').classList.remove('on'); cardRoom = null; canvas.focus(); }
+$('#cardX').onclick = closeCard;
+$('#card').addEventListener('click', (e) => { if (e.target.id === 'card') closeCard(); });
+$('#cardWalk').onclick = () => { const n = cardRoom; closeCard(); if (n) goRoom(n); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && cardRoom) closeCard(); });
+
+// ---------- Book a site visit (WhatsApp)
+// Business number: digits only with country code, e.g. '919876543210'. Empty = the button opens the
+// website's details form instead. A broker's own link can carry their number and name:
+//   walk/?flat=mumbai&wa=919876543210&by=Sharma%20Realty
+const BUSINESS_WHATSAPP = '';
+const qp = new URLSearchParams(location.search);
+const BROKER_WA = /^\d{10,15}$/.test(qp.get('wa') || '') ? qp.get('wa') : '';
+const BROKER_NAME = (qp.get('by') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+const WA = BROKER_WA || BUSINESS_WHATSAPP;
+function bookLink(room) {
+  if (!WA) return '../preview/#order';
+  const flat = F ? FLAT_NAME[F.name] || 'flat' : 'flat';
+  const msg = `Hi${BROKER_NAME && BROKER_WA ? ` ${BROKER_NAME}` : ''}, I saw the 3D walkthrough of the ${flat}${room ? ` (the ${room.toLowerCase()})` : ''} and would like to book a site visit.`;
+  return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+}
+function setBook() {
+  $('#book').href = bookLink('');
+  $('#bookBy').textContent = BROKER_NAME && BROKER_WA ? `with ${BROKER_NAME}` : '';
+}
+setBook();
+
 function goRoom(name) {
   if (!F.spots[name]) return;
   const v = roomShot(name);
@@ -373,6 +440,7 @@ function doHover() {
 // ---------- input: keyboard
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (cardRoom) return;
   keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault(); hideHint();
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
