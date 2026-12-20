@@ -120,6 +120,16 @@ details.more[open] summary::after{content:"−"}
 .done .id{font-family:"Inter Tight",sans-serif;font-size:20px;color:var(--ink);margin:10px 0 24px}
 .closed{text-align:center;color:var(--mute)}
 .closed h3{color:var(--ink);font-size:24px;margin-bottom:10px}
+/* walk-through section */
+.walk{position:relative;border-radius:26px;overflow:hidden;min-height:clamp(420px,62vh,600px);display:flex;align-items:flex-end;background:#1a1816 url(poster-wide.jpg) center/cover no-repeat;color:#fff}
+.walk::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,12,10,.88) 8%,rgba(14,12,10,.25) 55%,rgba(14,12,10,.05))}
+.walk .wt{position:relative;padding:clamp(26px,4vw,48px);max-width:560px}
+.walk h2{font-size:clamp(34px,5vw,56px);margin:0 0 12px;color:#fff}
+.walk p{margin:0 0 26px;color:rgba(255,255,255,.75);font-size:16px}
+.walk .go{display:flex;gap:12px;flex-wrap:wrap}
+.walk .btn{background:#fff;color:var(--ink)}
+.walk .btn.ghost{background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:560px){.walk{background-image:url(poster-mobile.jpg);background-position:center 20%}}
 /* how it works + price */
 .sec{padding:clamp(80px,14vh,150px) 20px 0;display:grid;place-items:center}
 .sec .in{width:100%;max-width:1040px}
@@ -176,6 +186,22 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
    <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fMumbai" aria-pressed="true">Mumbai 1BHK</button><button type="button" id="fVirar" aria-pressed="false">Virar 1BHK</button></div>
    <span class="load" id="load"></span>
    <span class="cue" aria-hidden="true"></span>
+  </div>
+ </section>
+
+ <section class="sec" id="walk" aria-labelledby="walkT">
+  <div class="in">
+   <p class="kick">Explore</p>
+   <div class="walk">
+    <div class="wt">
+     <h2 id="walkT">Walk through it yourself.</h2>
+     <p>Move room to room and look around, like a game. Works on your phone.</p>
+     <div class="go">
+      <a class="btn" href="../walk/?flat=mumbai">Walk Mumbai 1BHK <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn ghost" href="../walk/?flat=virar">Walk Virar 1BHK</a>
+     </div>
+    </div>
+   </div>
   </div>
  </section>
 
