@@ -309,6 +309,9 @@ async function boot3D() {
       const c = flatCamera(flat, smooth.p, smooth.az, w / h);
       c.pos.y += smooth.py * 0.8 * (1 - smooth.p * 0.5);
       cam.position.copy(c.pos); cam.lookAt(c.target);
+      /* keep the depth range tight around the flat so close surfaces don't flicker on phones */
+      const dd = cam.position.distanceTo(c.target), nr = Math.max(0.3, dd - flat.radius - 1), fr = dd + flat.radius + 4;
+      if (Math.abs(cam.near - nr) > 0.05 || Math.abs(cam.far - fr) > 0.5) { cam.near = nr; cam.far = fr; cam.updateProjectionMatrix(); }
       flat.update(c.pos, c.target, smooth.p, REDUCED ? 1 : 0.1);
       renderer.render(flat.scene, cam);
       const showL = build > 0.95 && smooth.p < 0.22;

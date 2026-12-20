@@ -120,6 +120,32 @@ details.more[open] summary::after{content:"−"}
 .done .id{font-family:"Inter Tight",sans-serif;font-size:20px;color:var(--ink);margin:10px 0 24px}
 .closed{text-align:center;color:var(--mute)}
 .closed h3{color:var(--ink);font-size:24px;margin-bottom:10px}
+/* how it works + price */
+.sec{padding:clamp(80px,14vh,150px) 20px 0;display:grid;place-items:center}
+.sec .in{width:100%;max-width:1040px}
+.kick{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+.sec h2{font-size:clamp(34px,5vw,56px);margin-bottom:clamp(36px,6vh,64px)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);counter-reset:st}
+.steps li{background:var(--card);border-radius:22px;padding:30px 28px 32px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -24px rgba(40,30,20,.18);position:relative;overflow:hidden}
+.steps li::before{counter-increment:st;content:"0" counter(st);font-family:"Inter Tight",sans-serif;font-weight:600;font-size:15px;color:var(--mute);display:block;margin-bottom:44px}
+.steps h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+.steps .give{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+.price{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,2.4vw,28px);align-items:stretch}
+.pcard{background:var(--ink);color:#fff;border-radius:22px;padding:34px 30px}
+.pcard .from{font-size:14px;color:rgba(255,255,255,.62);margin:0 0 6px}
+.pcard .amt{font-family:"Inter Tight",sans-serif;font-weight:600;font-size:clamp(46px,6vw,68px);letter-spacing:-.04em;line-height:1;margin:0 0 4px}
+.pcard .per{font-size:15px;color:rgba(255,255,255,.62);margin:0 0 28px}
+.pcard ul{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px;font-size:15px}
+.pcard li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e8c9a4;margin-right:12px;vertical-align:middle}
+.pcard .btn{background:#fff;color:var(--ink)}
+.pside{background:var(--card);border-radius:22px;padding:34px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.pside .row2{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.pside .row2 span:last-child{color:var(--mute)}
+.offer{background:#f4ece2;border-radius:16px;padding:18px 20px;font-size:15px}
+.offer b{display:block;font-family:"Inter Tight",sans-serif;font-size:18px;letter-spacing:-.02em;margin-bottom:4px}
+.pnote{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:820px){.steps,.price{grid-template-columns:minmax(0,1fr)}.steps li::before{margin-bottom:22px}}
 footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)}
 .wa{position:fixed;right:16px;bottom:16px;z-index:9;width:52px;height:52px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .wa[hidden]{display:none}
@@ -150,6 +176,43 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
    <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fMumbai" aria-pressed="true">Mumbai 1BHK</button><button type="button" id="fVirar" aria-pressed="false">Virar 1BHK</button></div>
    <span class="load" id="load"></span>
    <span class="cue" aria-hidden="true"></span>
+  </div>
+ </section>
+
+ <section class="sec" id="how" aria-labelledby="howT">
+  <div class="in">
+   <p class="kick">How it works</p>
+   <h2 id="howT">Three steps.</h2>
+   <ol class="steps">
+    <li><h3>Send your plan</h3><p>Your floor plan with room sizes. Room photos if you have them.</p><p class="give">You give: plan, sizes, WhatsApp number</p></li>
+    <li><h3>We build it in 3D</h3><p>Every room furnished, true to your sizes. We share the price on WhatsApp first.</p><p class="give">You confirm the price</p></li>
+    <li><h3>Get your walkthrough</h3><p>A full HD video that walks through every room. Ready to send to buyers.</p><p class="give">You get: full HD video, 2 rounds of changes</p></li>
+   </ol>
+  </div>
+ </section>
+
+ <section class="sec" id="price" aria-labelledby="priceT">
+  <div class="in">
+   <p class="kick">Pricing</p>
+   <h2 id="priceT">Simple pricing.</h2>
+   <div class="price">
+    <div class="pcard">
+     <p class="from">1BHK walkthrough from</p>
+     <p class="amt">₹1,999</p>
+     <p class="per">per flat</p>
+     <ul><li>Full HD video, every room</li><li>Furnished to suit the home</li><li>2 rounds of changes</li></ul>
+     <a class="btn" href="#order">Send your floor plan</a>
+    </div>
+    <div class="pside">
+     <div>
+      <div class="row2"><span>1RK</span><span>Ask us</span></div>
+      <div class="row2"><span>2BHK</span><span>Ask us</span></div>
+      <div class="row2"><span>3BHK and bigger</span><span>Ask us</span></div>
+     </div>
+     <div class="offer"><b>First 1BHK free</b>For our first 10 brokers and builders.</div>
+     <p class="pnote">Final price on WhatsApp before we start.</p>
+    </div>
+   </div>
   </div>
  </section>
 

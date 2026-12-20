@@ -32,12 +32,13 @@ export function createFlat({ renderer, gltf, info, quality = 'high' }) {
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     mats.forEach(m => {
       m.clippingPlanes = [clip]; m.clipShadows = true;
-      m.shadowSide = THREE.FrontSide;
+      /* Blender marks every material two-sided; the meshes are closed, so one side is enough and stops faces fighting */
+      m.side = THREE.FrontSide; m.shadowSide = THREE.FrontSide;
       if (m.transmission > 0 || /glass/i.test(m.name)) { m.transmission = 0; m.transparent = true; m.opacity = 0.14; m.roughness = 0.05; m.color.set(0xeef4f6); m.metalness = 0; m.depthWrite = false; o.castShadow = false; }
       if (m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0) m.emissiveIntensity = Math.min(m.emissiveIntensity, 2);
     });
-    /* dark tops where the walls are cut: the inside faces, drawn in one flat colour */
-    const cap = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: 0x2a2826, side: THREE.BackSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    /* soft grey tops where the walls are cut: the inside faces, drawn in one flat colour */
+    const cap = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: 0xa39a8d, side: THREE.BackSide, clippingPlanes: [clip], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     cap.matrixAutoUpdate = false; o.add(cap); caps.push(cap);
   });
 
@@ -55,9 +56,9 @@ export function createFlat({ renderer, gltf, info, quality = 'high' }) {
 
   /* base slab and soft ground shadow */
   const slab = new THREE.Mesh(new THREE.BoxGeometry(size.x + 0.5, 0.25, size.z + 0.5), new THREE.MeshStandardMaterial({ color: 0xe5e0d7, roughness: 0.95 }));
-  slab.position.y = -0.13; slab.receiveShadow = true; scene.add(slab);
+  slab.position.y = -0.15; slab.receiveShadow = true; scene.add(slab);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.1 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.26; ground.receiveShadow = true; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground);
 
   /* rooms from the Blender script, in page coordinates */
   const rooms = Object.entries((info && info.rooms) || {}).map(([name, [x0, y0, x1, y1]]) => ({
@@ -75,7 +76,8 @@ export function createFlat({ renderer, gltf, info, quality = 'high' }) {
     cutH += (goal - cutH) * rate;
     apply();
   }
-  return { scene, setBuild, update, size, rooms, living, H };
+  const radius = Math.hypot(size.x, size.z) / 2 + H;
+  return { scene, setBuild, update, size, rooms, living, H, radius };
 }
 
 /* camera path: p = 0 whole flat from above, p = 1 low over the living room */
