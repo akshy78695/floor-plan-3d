@@ -14,6 +14,10 @@
   .bar { position:fixed; left:0; right:0; display:flex; gap:8px; align-items:center; padding:12px; pointer-events:none; z-index:5; }
   .top { top:0; padding-top:max(12px, env(safe-area-inset-top)); justify-content:space-between; }
   .bottom { bottom:0; padding-bottom:max(14px, env(safe-area-inset-bottom)); justify-content:center; flex-wrap:wrap; }
+  .left { display:flex; gap:8px; align-items:center; }
+  .back { pointer-events:auto; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:#fff; text-decoration:none; flex:none; }
+  .back svg { width:18px; height:18px; }
+  @media (max-width: 480px) { .pill button { padding:8px 11px; } .pill button .x { display:none; } }
   .pill { pointer-events:auto; display:flex; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-radius:999px; padding:4px; }
   .pill button { appearance:none; border:0; background:transparent; color:#fff; font:inherit; font-weight:600; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .pill button.on { background:#fff; color:var(--ink); }
@@ -47,7 +51,10 @@
 <canvas id="c" tabindex="0"></canvas>
 
 <div class="bar top">
-  <div class="pill" id="flats"><button data-flat="mumbai">Mumbai 1BHK</button><button data-flat="virar">Virar 1BHK</button></div>
+  <div class="left">
+    <a class="back" href="../preview/#walk" aria-label="Back to the website" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="pill" id="flats"><button data-flat="mumbai">Mumbai<span class="x"> 1BHK</span></button><button data-flat="virar">Virar<span class="x"> 1BHK</span></button></div>
+  </div>
   <div class="pill" id="modes"><button data-mode="walk" class="on">Walk</button><button data-mode="top">Top view</button></div>
 </div>
 <div class="bar bottom">
