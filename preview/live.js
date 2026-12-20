@@ -1,4 +1,4 @@
-/* Your Blender flats (Mumbai 1BHK, Virar 1BHK) on the page.
+/* Your Blender sample homes (Home A, Home B, both 1BHK) on the page.
    The model is one GLB per flat. Walls are cut at a height that follows the camera,
    with dark wall tops, and the flat "builds" from the floor up when it first shows. */
 import * as THREE from 'three';

@@ -237,7 +237,7 @@ addEventListener("deviceorientation", e => { if (e.gamma == null) return; px = M
 onScroll();
 
 /* ---------- the live 3D flats (from the Blender walkthrough scenes) ---------- */
-const FLATS = { mumbai: "Mumbai 1BHK", virar: "Virar 1BHK" };
+const FLATS = { "home-a": "Home A 1BHK", "home-b": "Home B 1BHK" };
 const nice = n => n === "W.C." ? "W.C." : n.charAt(0) + n.slice(1).toLowerCase();
 async function boot3D() {
   const test = document.createElement("canvas");
@@ -266,7 +266,7 @@ async function boot3D() {
   const loadMsg = $("load");
   async function show(key) {
     if (key === current) return; current = key;
-    $("fMumbai").setAttribute("aria-pressed", key === "mumbai"); $("fVirar").setAttribute("aria-pressed", key === "virar");
+    $("fA").setAttribute("aria-pressed", key === "home-a"); $("fB").setAttribute("aria-pressed", key === "home-b");
     if (!cache[key]) {
       loadMsg.textContent = "Loading " + FLATS[key] + "…"; loadMsg.classList.add("on");
       const [gltf, info] = await Promise.all([
@@ -282,8 +282,8 @@ async function boot3D() {
     labels = flat.rooms.map(r => { const el = document.createElement("div"); el.className = "rl"; el.textContent = nice(r.name); if (r.size) { const sp = document.createElement("span"); sp.textContent = `${r.size[0]} × ${r.size[1]}`; el.appendChild(sp); } stick.appendChild(el); return { el, v: new THREE.Vector3(r.x, 0.2, r.z) }; });
     cv.classList.add("on"); $("poster").classList.add("off");
   }
-  $("fMumbai").addEventListener("click", () => show("mumbai").catch(() => {}));
-  $("fVirar").addEventListener("click", () => show("virar").catch(() => {}));
+  $("fA").addEventListener("click", () => show("home-a").catch(() => {}));
+  $("fB").addEventListener("click", () => show("home-b").catch(() => {}));
 
   /* drag to turn (horizontal only, so the page still scrolls) */
   let az = -0.6, dragAz = 0, drag = null, lastInput = 0;
@@ -324,6 +324,6 @@ async function boot3D() {
     requestAnimationFrame(frame);
   }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running) { running = true; requestAnimationFrame(frame); } }).observe(stick);
-  await show("mumbai");
+  await show("home-a");
 }
 (window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 1200 })) : (f => setTimeout(f, 300)))(() => { boot3D().catch(() => { $("load").classList.remove("on"); /* keep the still picture */ }); });

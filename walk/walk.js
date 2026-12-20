@@ -119,7 +119,7 @@ function walkTo(x, z, faceRoom) {
 }
 
 // ---------- loading a flat
-const FLATS = ['mumbai', 'virar'];
+const FLATS = ['home-a', 'home-b'];
 let loadToken = 0;
 async function loadFlat(name) {
   const tok = ++loadToken;
@@ -243,9 +243,9 @@ function buildRooms() {
 }
 
 // ---------- room card (tap a number in Top view)
-const FLAT_NAME = { mumbai: 'Mumbai 1BHK', virar: 'Virar 1BHK' };
+const FLAT_NAME = { 'home-a': 'Home A 1BHK', 'home-b': 'Home B 1BHK' };
 const DESC = {
-  mumbai: {
+  'home-a': {
     LIVING: 'TV wall, sofa and a full-width sliding window.',
     KITCHEN: 'L-shaped counter with hob, chimney and fridge space.',
     FOYER: 'Shoe cabinet with a round mirror as you walk in.',
@@ -253,7 +253,7 @@ const DESC = {
     BEDROOM: 'Double bed, a desk and AC.',
     BATH: 'Shower, basin and a lit mirror.',
   },
-  virar: {
+  'home-b': {
     LIVING: 'TV wall, sofa and a small round table.',
     KITCHEN: 'Counter with hob and chimney, plus fridge space.',
     BATH: 'Bath area with a window.',
@@ -286,7 +286,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && cardRoom) closeCa
 // ---------- Book a site visit (WhatsApp)
 // Business number: digits only with country code, e.g. '919876543210'. Empty = the button opens the
 // website's details form instead. A broker's own link can carry their number and name:
-//   walk/?flat=mumbai&wa=919876543210&by=Sharma%20Realty
+//   walk/?flat=home-a&wa=919876543210&by=Sharma%20Realty
 const BUSINESS_WHATSAPP = '';
 const qp = new URLSearchParams(location.search);
 const BROKER_WA = /^\d{10,15}$/.test(qp.get('wa') || '') ? qp.get('wa') : '';
@@ -561,7 +561,7 @@ function frame() {
 
 resize();
 const want = new URLSearchParams(location.search).get('flat');
-loadFlat(FLATS.includes(want) ? want : 'mumbai').catch((e) => {
+loadFlat(FLATS.includes(want) ? want : 'home-a').catch((e) => {
   console.error(e); $('#load').innerHTML = '<div>Could not load the home. Please refresh.</div>';
 });
 requestAnimationFrame(frame);

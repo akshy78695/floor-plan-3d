@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floor plan to 3D walkthrough</title>
-<meta name="claude:search" content="A minimal, premium website for a floor plan to 3D home walkthrough service. Live, detailed 3D models of two real furnished 1BHK flats, in Mumbai and Virar, build themselves, show room sizes, follow the cursor or phone tilt, turn with a drag and fly into the living room as you scroll. Below it is one short form for contact details, home type, the floor plan and optional room photos, with a Submit button.">
+<meta name="claude:search" content="A minimal, premium website for a floor plan to 3D home walkthrough service. Live, detailed 3D models of two real furnished 1BHK flats, build themselves, show room sizes, follow the cursor or phone tilt, turn with a drag and fly into the living room as you scroll. Below it is one short form for contact details, home type, the floor plan and optional room photos, with a Submit button.">
 <meta name="description" content="Send your floor plan and get a full HD 3D walkthrough of your furnished home.">
 <meta name="theme-color" content="#f3f1ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,7 +173,7 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
 <main id="top">
  <section id="hero" aria-label="A 3D model of a furnished 1BHK flat">
   <div class="stick" id="stick">
-   <picture><source media="(min-aspect-ratio: 5/4)" srcset="poster-wide.jpg"><img class="poster" id="poster" src="poster-mobile.jpg" alt="A furnished Mumbai 1BHK flat shown in 3D from above"></picture>
+   <picture><source media="(min-aspect-ratio: 5/4)" srcset="poster-wide.jpg"><img class="poster" id="poster" src="poster-mobile.jpg" alt="A furnished 1BHK home shown in 3D from above"></picture>
    <div class="copy" id="copy">
     <h1>Your floor plan,<br>built in 3D.</h1>
     <p>Full HD walkthroughs. Priced for your budget.</p>
@@ -183,7 +183,7 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
     <h2>Every room, furnished.</h2>
     <a class="btn" href="#order" tabindex="-1" id="endBtn">Send your floor plan</a>
    </div>
-   <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fMumbai" aria-pressed="true">Mumbai 1BHK</button><button type="button" id="fVirar" aria-pressed="false">Virar 1BHK</button></div>
+   <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fA" aria-pressed="true">Home A 1BHK</button><button type="button" id="fB" aria-pressed="false">Home B 1BHK</button></div>
    <span class="load" id="load"></span>
    <span class="cue" aria-hidden="true"></span>
   </div>
@@ -197,8 +197,8 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
      <h2 id="walkT">Walk through it yourself.</h2>
      <p>Move room to room and look around, like a game. Works on your phone.</p>
      <div class="go">
-      <a class="btn" href="../walk/?flat=mumbai">Walk Mumbai 1BHK <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a class="btn ghost" href="../walk/?flat=virar">Walk Virar 1BHK</a>
+      <a class="btn" href="../walk/?flat=home-a">Walk Home A <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn ghost" href="../walk/?flat=home-b">Walk Home B</a>
      </div>
     </div>
    </div>

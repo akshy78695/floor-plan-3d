@@ -238,7 +238,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
 <section class="alt" id="samples">
  <div class="wrap">
   <h2>Sample walkthroughs</h2>
-  <p class="lead">Made from real Mumbai-area floor plans, in full HD.</p>
+  <p class="lead">Made from real floor plans, in full HD.</p>
   <div class="vids" id="vids"></div>
   <p class="note" id="vidNote" hidden>The two walkthrough videos show here once they're online.</p>
  </div>
@@ -275,7 +275,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
      <div id="w-name"><label class="f" for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name"><p class="err">Please add your name.</p></div>
      <div id="w-phone"><label class="f" for="phone">WhatsApp number</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="98765 43210"><p class="err">Please add a 10-digit mobile number.</p></div>
      <div><label class="f" for="email">Email <small>(optional)</small></label><input type="email" id="email" name="email" autocomplete="email"></div>
-     <div><label class="f" for="city">City or area <small>(optional)</small></label><input type="text" id="city" name="city" placeholder="Virar West"></div>
+     <div><label class="f" for="city">City or area <small>(optional)</small></label><input type="text" id="city" name="city" placeholder="Your city"></div>
     </div>
     <label class="f">I am a</label>
     <div class="chips" id="roleChips"></div>
@@ -372,8 +372,8 @@ const CONFIG = {
   doneText: "We'll message you on WhatsApp with the price before we start.",
   videos: [
     // For each sample: either youtube: "VIDEO_ID", or src: "videos/file.mp4" (keep each file under 90 MB)
-    { title: "Mumbai 1BHK walkthrough", sub: "Full HD, furnished, room by room", youtube: "", src: "" },
-    { title: "Virar 1BHK walkthrough",  sub: "Full HD, furnished, room by room", youtube: "", src: "" }
+    { title: "Home A 1BHK walkthrough", sub: "Full HD, furnished, room by room", youtube: "", src: "" },
+    { title: "Home B 1BHK walkthrough",  sub: "Full HD, furnished, room by room", youtube: "", src: "" }
   ],
   maxVideoMB: 35,                     // the free Google script takes about 35 MB per file
   maxFileMB: 25
