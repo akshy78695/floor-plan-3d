@@ -236,27 +236,54 @@ addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; px
 addEventListener("deviceorientation", e => { if (e.gamma == null) return; px = Math.max(-0.5, Math.min(0.5, e.gamma / 40)); py = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)); }, { passive: true });
 onScroll();
 
-/* ---------- the live 3D home ---------- */
+/* ---------- the live 3D flats (from the Blender walkthrough scenes) ---------- */
+const FLATS = { mumbai: "Mumbai 1BHK", virar: "Virar 1BHK" };
+const nice = n => n === "W.C." ? "W.C." : n.charAt(0) + n.slice(1).toLowerCase();
 async function boot3D() {
   const test = document.createElement("canvas");
   if (!(test.getContext("webgl2") || test.getContext("webgl"))) return;
   const THREE = await import("three");
-  const { createHome, cameraFor } = await import("./scene.js");
+  const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+  const { MeshoptDecoder } = await import("three/addons/libs/meshopt_decoder.module.js");
+  const { createFlat, flatCamera } = await import("./live.js");
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const small = Math.min(innerWidth, innerHeight) < 700;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 2));
   renderer.setClearColor(0x000000, 0);
   stick.insertBefore(renderer.domElement, $("copy"));
-  const home = createHome({ renderer, quality: small ? "medium" : "high" });
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 160);
   let w = 1, h = 1;
   const resize = () => {
     w = stick.clientWidth; h = stick.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
-    /* on wide screens move the home to the right of the headline */
     if (w / h > 1.25) cam.setViewOffset(w, h, -w * 0.14, h * 0.03, w, h); else cam.setViewOffset(w, h, 0, h * 0.13, w, h);
     cam.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(stick); resize();
+
+  /* load a flat; keep each one once loaded */
+  const cache = {}; let flat = null, labels = [], t0 = performance.now(), current = "";
+  const loadMsg = $("load");
+  async function show(key) {
+    if (key === current) return; current = key;
+    $("fMumbai").setAttribute("aria-pressed", key === "mumbai"); $("fVirar").setAttribute("aria-pressed", key === "virar");
+    if (!cache[key]) {
+      loadMsg.textContent = "Loading " + FLATS[key] + "…"; loadMsg.classList.add("on");
+      const [gltf, info] = await Promise.all([
+        new Promise((res, rej) => loader.load(`models/${key}.glb`, res, e => { if (e.total) loadMsg.textContent = `Loading ${FLATS[key]} ${Math.round(e.loaded / e.total * 100)}%`; }, rej)),
+        fetch(`models/${key}.json`).then(r => r.json())
+      ]);
+      cache[key] = createFlat({ renderer, gltf, info, quality: small ? "medium" : "high" });
+      loadMsg.classList.remove("on");
+    }
+    if (key !== current) return;
+    flat = cache[key]; t0 = performance.now();
+    labels.forEach(l => l.el.remove());
+    labels = flat.rooms.map(r => { const el = document.createElement("div"); el.className = "rl"; el.textContent = nice(r.name); if (r.size) { const sp = document.createElement("span"); sp.textContent = `${r.size[0]} × ${r.size[1]}`; el.appendChild(sp); } stick.appendChild(el); return { el, v: new THREE.Vector3(r.x, 0.2, r.z) }; });
+    cv.classList.add("on"); $("poster").classList.add("off");
+  }
+  $("fMumbai").addEventListener("click", () => show("mumbai").catch(() => {}));
+  $("fVirar").addEventListener("click", () => show("virar").catch(() => {}));
 
   /* drag to turn (horizontal only, so the page still scrolls) */
   let az = -0.6, dragAz = 0, drag = null, lastInput = 0;
@@ -267,26 +294,33 @@ async function boot3D() {
   addEventListener("pointercancel", () => { drag = null; });
 
   let visible = true, running = false;
-  const t0 = performance.now();
   const smooth = { p: progress, px: 0, py: 0, az: az };
+  const v = new THREE.Vector3();
   function frame(now) {
     if (!visible) { running = false; return; }
-    const t = (now - t0) / 1000;
-    const build = REDUCED ? 1 : Math.min(1, Math.max(0, (t - 0.2) / 1.6));
-    const furnish = REDUCED ? 1 : Math.min(1, Math.max(0, (t - 1.3) / 1.5));
-    home.setBuild(build, furnish);
-    if (!drag && !REDUCED && now - lastInput > 4000) dragAz += 0.0006;
-    const k = REDUCED ? 1 : 0.08;
-    smooth.p += (progress - smooth.p) * k; smooth.px += (px - smooth.px) * k; smooth.py += (py - smooth.py) * k;
-    smooth.az += (az + dragAz + smooth.px * 0.35 - smooth.az) * k;
-    const c = cameraFor(smooth.p, smooth.az, w / h);
-    c.pos.y += smooth.py * 0.8 * (1 - smooth.p * 0.5);
-    cam.position.copy(c.pos); cam.lookAt(c.target);
-    home.cutaway(c.pos, c.target, REDUCED ? 1 : 0.12);
-    renderer.render(home.scene, cam);
+    if (flat) {
+      const t = (now - t0) / 1000;
+      const build = REDUCED ? 1 : Math.min(1, Math.max(0, (t - 0.1) / 2.0));
+      flat.setBuild(1 - Math.pow(1 - build, 3));
+      if (!drag && !REDUCED && now - lastInput > 4000) dragAz += 0.0006;
+      const k = REDUCED ? 1 : 0.08;
+      smooth.p += (progress - smooth.p) * k; smooth.px += (px - smooth.px) * k; smooth.py += (py - smooth.py) * k;
+      smooth.az += (az + dragAz + smooth.px * 0.35 - smooth.az) * k;
+      const c = flatCamera(flat, smooth.p, smooth.az, w / h);
+      c.pos.y += smooth.py * 0.8 * (1 - smooth.p * 0.5);
+      cam.position.copy(c.pos); cam.lookAt(c.target);
+      flat.update(c.pos, c.target, smooth.p, REDUCED ? 1 : 0.1);
+      renderer.render(flat.scene, cam);
+      const showL = build > 0.95 && smooth.p < 0.22;
+      labels.forEach(l => {
+        v.copy(l.v).project(cam);
+        l.el.classList.toggle("on", showL && v.z < 1);
+        l.el.style.transform = `translate(${(v.x * .5 + .5) * w}px, ${(-v.y * .5 + .5) * h}px) translate(-50%,-50%)`;
+      });
+    }
     requestAnimationFrame(frame);
   }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running) { running = true; requestAnimationFrame(frame); } }).observe(stick);
-  requestAnimationFrame(() => { cv.classList.add("on"); $("poster").classList.add("off"); });
+  await show("mumbai");
 }
-(window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 1200 })) : (f => setTimeout(f, 300)))(() => { boot3D().catch(() => { /* keep the still picture */ }); });
+(window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 1200 })) : (f => setTimeout(f, 300)))(() => { boot3D().catch(() => { $("load").classList.remove("on"); /* keep the still picture */ }); });

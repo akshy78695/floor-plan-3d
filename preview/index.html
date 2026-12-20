@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floor plan to 3D walkthrough</title>
-<meta name="claude:search" content="A minimal, premium website for a floor plan to 3D home walkthrough service. A live, detailed 3D model of a furnished 1BHK flat builds itself, follows the cursor or phone tilt, turns with a drag and flies into the living room as you scroll. Below it is one short form for contact details, home type, the floor plan and optional room photos, with a Submit button.">
+<meta name="claude:search" content="A minimal, premium website for a floor plan to 3D home walkthrough service. Live, detailed 3D models of two real furnished 1BHK flats, in Mumbai and Virar, build themselves, show room sizes, follow the cursor or phone tilt, turn with a drag and fly into the living room as you scroll. Below it is one short form for contact details, home type, the floor plan and optional room photos, with a Submit button.">
 <meta name="description" content="Send your floor plan and get a full HD 3D walkthrough of your furnished home.">
 <meta name="theme-color" content="#f3f1ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,6 +49,14 @@ header .btn{min-height:42px;padding:0 18px;font-size:14px;background:rgba(18,18,
 .end{position:absolute;left:0;right:0;bottom:clamp(28px,8vh,80px);text-align:center;z-index:2;opacity:0;transform:translateY(20px);pointer-events:none}
 .end.show{pointer-events:auto}
 .end h2{font-size:clamp(30px,4.6vw,54px);margin-bottom:22px;text-shadow:0 1px 24px rgba(243,241,236,.9)}
+.flats{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.flats button{border:0;background:transparent;min-height:38px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}
+.flats button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rl{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:12px;font-weight:600;white-space:nowrap;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.86);border:1px solid var(--line);opacity:0;transition:opacity .5s;will-change:transform}
+.rl span{color:var(--mute);font-weight:500;margin-left:5px}
+.rl.on{opacity:1}
+.load{position:absolute;top:126px;left:50%;transform:translateX(-50%);z-index:3;font-size:12px;color:var(--mute);opacity:0;transition:opacity .4s}
+.load.on{opacity:1}
 .cue{position:absolute;right:clamp(20px,4vw,40px);bottom:clamp(28px,8vh,88px);z-index:2;width:1px;height:56px;background:var(--line);overflow:hidden}
 .cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 2s infinite}
 @keyframes cue{to{top:100%}}
@@ -129,7 +137,7 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
 <main id="top">
  <section id="hero" aria-label="A 3D model of a furnished 1BHK flat">
   <div class="stick" id="stick">
-   <picture><source media="(min-aspect-ratio: 5/4)" srcset="poster-wide.jpg"><img class="poster" id="poster" src="poster-mobile.jpg" alt="A furnished 1BHK flat shown in 3D from above"></picture>
+   <picture><source media="(min-aspect-ratio: 5/4)" srcset="poster-wide.jpg"><img class="poster" id="poster" src="poster-mobile.jpg" alt="A furnished Mumbai 1BHK flat shown in 3D from above"></picture>
    <div class="copy" id="copy">
     <h1>Your floor plan,<br>built in 3D.</h1>
     <p>Full HD walkthroughs. Priced for your budget.</p>
@@ -139,6 +147,8 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
     <h2>Every room, furnished.</h2>
     <a class="btn" href="#order" tabindex="-1" id="endBtn">Send your floor plan</a>
    </div>
+   <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fMumbai" aria-pressed="true">Mumbai 1BHK</button><button type="button" id="fVirar" aria-pressed="false">Virar 1BHK</button></div>
+   <span class="load" id="load"></span>
    <span class="cue" aria-hidden="true"></span>
   </div>
  </section>
