@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Walk through the flat in 3D</title>
+<meta name="theme-color" content="#111111">
+<style>
+  :root { --ink:#111; --paper:#f4f3ef; --glass:rgba(17,17,17,.62); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:#111; color:#fff; font:15px/1.35 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; overflow:hidden; overscroll-behavior:none; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; cursor:grab; }
+  #c.walkhover { cursor:pointer; }
+  .bar { position:fixed; left:0; right:0; display:flex; gap:8px; align-items:center; padding:12px; pointer-events:none; z-index:5; }
+  .top { top:0; padding-top:max(12px, env(safe-area-inset-top)); justify-content:space-between; }
+  .bottom { bottom:0; padding-bottom:max(14px, env(safe-area-inset-bottom)); justify-content:center; flex-wrap:wrap; }
+  .pill { pointer-events:auto; display:flex; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-radius:999px; padding:4px; }
+  .pill button { appearance:none; border:0; background:transparent; color:#fff; font:inherit; font-weight:600; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .pill button.on { background:#fff; color:var(--ink); }
+  .rooms { pointer-events:auto; display:flex; gap:6px; overflow-x:auto; max-width:100%; padding:2px; scrollbar-width:none; }
+  .rooms::-webkit-scrollbar { display:none; }
+  .rooms button { flex:none; appearance:none; border:0; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:#fff; font:inherit; font-weight:600; padding:9px 14px; border-radius:999px; cursor:pointer; }
+  .rooms button.here { background:#fff; color:var(--ink); }
+  #where { pointer-events:none; font-weight:600; letter-spacing:.02em; background:var(--glass); padding:8px 12px; border-radius:999px; opacity:0; transition:opacity .3s; }
+  #hint { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:18px; padding:18px 20px; width:min(320px, 86vw); pointer-events:none; transition:opacity .5s; }
+  #hint b { display:block; font-size:17px; margin-bottom:10px; }
+  #hint div { display:flex; gap:10px; align-items:center; margin:7px 0; color:#eee; }
+  #hint i { font-style:normal; width:26px; text-align:center; font-size:18px; }
+  #load { position:fixed; inset:0; z-index:7; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#111; transition:opacity .6s; }
+  #load .track { width:min(260px,70vw); height:3px; background:#333; border-radius:3px; overflow:hidden; }
+  #load .fill { height:100%; width:0; background:#fff; transition:width .2s; }
+  #load small { color:#aaa; }
+  #joy { position:fixed; left:max(22px, env(safe-area-inset-left)); bottom:calc(max(14px, env(safe-area-inset-bottom)) + 62px); width:112px; height:112px; border-radius:50%; background:rgba(17,17,17,.38); border:1.5px solid rgba(255,255,255,.35); z-index:5; touch-action:none; display:none; }
+  #joy .knob { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:rgba(255,255,255,.88); box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  body.touch #joy { display:block; }
+  body.top #joy, body.top #where { display:none; }
+  .label { position:fixed; z-index:4; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer; background:#fff; color:var(--ink); font-weight:700; font-size:12px; letter-spacing:.04em; padding:6px 10px; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.25); white-space:nowrap; display:none; }
+  .label span { font-weight:500; color:#555; margin-left:5px; }
+  body.top .label { display:block; }
+  #nogl { display:none; position:fixed; inset:0; z-index:8; background:#111; align-items:center; justify-content:center; text-align:center; padding:30px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<div class="bar top">
+  <div class="pill" id="flats"><button data-flat="mumbai">Mumbai 1BHK</button><button data-flat="virar">Virar 1BHK</button></div>
+  <div class="pill" id="modes"><button data-mode="walk" class="on">Walk</button><button data-mode="top">Top view</button></div>
+</div>
+<div class="bar bottom">
+  <div id="where"></div>
+  <div class="rooms" id="rooms"></div>
+</div>
+
+<div id="joy"><div class="knob"></div></div>
+
+<div id="hint">
+  <b>Walk through the home</b>
+  <div class="t"><i>☝︎</i>Drag to look around</div>
+  <div class="t"><i>◎</i>Tap the floor to walk there</div>
+  <div class="t"><i>✌︎</i>Pinch to zoom · stick to walk</div>
+  <div class="m"><i>🖱</i>Drag to look · click the floor to walk</div>
+  <div class="m"><i>⌨︎</i>W A S D or arrow keys · scroll to zoom</div>
+</div>
+
+<div id="load"><div>Loading the home…</div><div class="track"><div class="fill" id="fill"></div></div><small id="size"></small></div>
+<div id="nogl"><div>This phone or browser can't show 3D. Please open the link in Chrome or Safari.</div></div>
+
+<script type="module" src="./walk.js"></script>
+</body>
+</html>
