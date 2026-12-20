@@ -293,7 +293,7 @@ const BROKER_WA = /^\d{10,15}$/.test(qp.get('wa') || '') ? qp.get('wa') : '';
 const BROKER_NAME = (qp.get('by') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
 const WA = BROKER_WA || BUSINESS_WHATSAPP;
 function bookLink(room) {
-  if (!WA) return '../preview/#order';
+  if (!WA) return '../#order';
   const flat = F ? FLAT_NAME[F.name] || 'flat' : 'flat';
   const msg = `Hi${BROKER_NAME && BROKER_WA ? ` ${BROKER_NAME}` : ''}, I saw the 3D walkthrough of the ${flat}${room ? ` (the ${room.toLowerCase()})` : ''} and would like to book a site visit.`;
   return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;

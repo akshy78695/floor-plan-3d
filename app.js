@@ -1,6 +1,6 @@
 /* ===== Settings: change these before going live ===== */
 const CONFIG = {
-  name: "Home in 3D",            // business name shown on the site
+  name: "Dwellwalk",            // business name shown on the site
   backend: "",                   // Google Apps Script web app URL (ends with /exec). Empty = orders closed.
   whatsapp: "",                  // WhatsApp number with country code, digits only, e.g. "919876543210"
   doneText: "We'll message you on WhatsApp with the price before we start.",
