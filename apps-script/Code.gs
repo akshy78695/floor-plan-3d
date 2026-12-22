@@ -128,8 +128,10 @@ function brief_(b) {
       folder.createFile('answers.json', JSON.stringify(b.answers || {}, null, 2).slice(0, 20000), MimeType.PLAIN_TEXT);
       const a = b.answers || {};
       const s = function (v, n) { v = String(v == null ? '' : v).slice(0, n || 300); return /^[=+\-@]/.test(v) ? "'" + v : v; };
-      briefSheet_().appendRow([new Date(), b.brief, 'Sending', s(a.name, 80), s(a.contact, 80), s(b.ref, 24), s(a.home, 10),
-        s(text, 4000), folder.getUrl(), 0]);
+      try {
+        briefSheet_().appendRow([new Date(), b.brief, 'Sending', s(a.name, 80), s(a.contact, 80), s(b.ref, 24), s(a.home, 10),
+          s(text, 4000), folder.getUrl(), 0]);
+      } catch (e) { console.error('Sheet not available: ' + e); }   // answers are still safe in the Drive folder
       return { ok: true };
     } finally { lock.releaseLock(); }
   }
@@ -146,20 +148,27 @@ function brief_(b) {
     return { ok: true };
   }
   if (b.action === 'brief_finish') {
-    const sh = briefSheet_();
-    const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
-    for (let i = ids.length - 1; i >= 0; i--) {
-      if (ids[i][0] === b.brief) {
-        const row = i + 1;
-        if (sh.getRange(row, 3).getValue() === 'New') return { ok: true };
-        sh.getRange(row, 3).setValue('New');
-        sh.getRange(row, 10).setValue(Number(b.files) || 0);
-        const v = sh.getRange(row, 1, 1, 10).getValues()[0];
-        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New home brief ' + b.brief + (v[3] ? ' from ' + v[3] : ''),
-          String(v[7]).replace(/^'/, '') + '\n\nPictures: ' + v[9] + '\nFolder: ' + v[8]);
-        break;
+    let text = '', name = '';
+    try {
+      const sh = briefSheet_();
+      const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+      for (let i = ids.length - 1; i >= 0; i--) {
+        if (ids[i][0] === b.brief) {
+          const row = i + 1;
+          if (sh.getRange(row, 3).getValue() === 'New') return { ok: true };
+          sh.getRange(row, 3).setValue('New');
+          sh.getRange(row, 10).setValue(Number(b.files) || 0);
+          name = String(sh.getRange(row, 4).getValue() || '');
+          break;
+        }
       }
-    }
+    } catch (e) { console.error('Sheet not available: ' + e); }
+    try {
+      const f = folder.getFilesByName('brief.txt');
+      if (f.hasNext()) text = f.next().getBlob().getDataAsString();
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New home brief ' + b.brief + (name ? ' from ' + name : ''),
+        text + '\n\nPictures: ' + (Number(b.files) || 0) + '\nFolder: ' + folder.getUrl());
+    } catch (e) { console.error('Email not sent: ' + e); }
     return { ok: true };
   }
   return { ok: false, error: 'Unknown action.' };
