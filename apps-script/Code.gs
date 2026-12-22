@@ -7,12 +7,17 @@
  *  - Adds one row per order to a Google Sheet "Floor plan orders" in the same Drive folder.
  *  - Emails you when an order is complete, with the customer's details and a link to the folder.
  *
+ * It also saves "Design your home" answers from dwellwalk.com/design/: one row per brief in a second tab
+ * ("Design briefs"), a folder per brief with the answers and any pictures, and an email to you.
+ *
  * Setup steps are in SETUP.md.
  */
 
 const ROOT_NAME = 'Floor plan orders';
 const MAX_FILE_BYTES = 36 * 1024 * 1024;     // about the most one web request can carry
 const ORDER_RE = /^FP-\d{8}-[A-Z2-9]{4}$/;
+const BRIEF_RE = /^DW-\d{8}-[A-Z2-9]{4}$/;
+const BRIEF_FOLDER = 'Design briefs';
 
 function doGet() {
   return out_({ ok: true, service: 'floor plan orders' });
@@ -21,6 +26,7 @@ function doGet() {
 function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
+    if (b && /^brief_/.test(String(b.action || ''))) return out_(brief_(b));
     if (!b || !ORDER_RE.test(String(b.order || ''))) return out_({ ok: false, error: 'Bad order number.' });
     if (b.action === 'start') return out_(start_(b));
     if (b.action === 'file') return out_(file_(b));
@@ -105,6 +111,75 @@ function finish_(b) {
   return { ok: true };
 }
 
+/* ---------- design briefs ---------- */
+
+function brief_(b) {
+  if (!BRIEF_RE.test(String(b.brief || ''))) return { ok: false, error: 'Bad brief code.' };
+  const parent = sub_(root_(), BRIEF_FOLDER);
+  if (b.action === 'brief_start') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      if (parent.getFoldersByName(b.brief).hasNext()) return { ok: true };
+      const folder = parent.createFolder(b.brief);
+      const text = String(b.text || '').slice(0, 8000);
+      folder.createFile('brief.txt', text, MimeType.PLAIN_TEXT);
+      folder.createFile('answers.json', JSON.stringify(b.answers || {}, null, 2).slice(0, 20000), MimeType.PLAIN_TEXT);
+      const a = b.answers || {};
+      const s = function (v, n) { v = String(v == null ? '' : v).slice(0, n || 300); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+      briefSheet_().appendRow([new Date(), b.brief, 'Sending', s(a.name, 80), s(a.contact, 80), s(b.ref, 24), s(a.home, 10),
+        s(text, 4000), folder.getUrl(), 0]);
+      return { ok: true };
+    } finally { lock.releaseLock(); }
+  }
+  const it = parent.getFoldersByName(b.brief);
+  if (!it.hasNext()) return { ok: false, error: 'Brief not found.' };
+  const folder = it.next();
+  if (b.action === 'brief_file') {
+    const bytes = Utilities.base64Decode(String(b.data || ''));
+    if (!bytes.length) return { ok: false, error: 'Empty file.' };
+    if (bytes.length > MAX_FILE_BYTES) return { ok: false, error: 'File too big.' };
+    const mime = /^image\//.test(String(b.mime)) ? String(b.mime) : 'image/jpeg';
+    const label = String(b.label || 'Picture').replace(/[^\w ()-]/g, '').slice(0, 40);
+    folder.createFile(Utilities.newBlob(bytes, mime, label + (mime === 'image/png' ? '.png' : '.jpg')));
+    return { ok: true };
+  }
+  if (b.action === 'brief_finish') {
+    const sh = briefSheet_();
+    const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+    for (let i = ids.length - 1; i >= 0; i--) {
+      if (ids[i][0] === b.brief) {
+        const row = i + 1;
+        if (sh.getRange(row, 3).getValue() === 'New') return { ok: true };
+        sh.getRange(row, 3).setValue('New');
+        sh.getRange(row, 10).setValue(Number(b.files) || 0);
+        const v = sh.getRange(row, 1, 1, 10).getValues()[0];
+        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New home brief ' + b.brief + (v[3] ? ' from ' + v[3] : ''),
+          String(v[7]).replace(/^'/, '') + '\n\nPictures: ' + v[9] + '\nFolder: ' + v[8]);
+        break;
+      }
+    }
+    return { ok: true };
+  }
+  return { ok: false, error: 'Unknown action.' };
+}
+
+function sub_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function briefSheet_() {
+  const ss = sheet_().getParent();
+  let sh = ss.getSheetByName('Design briefs');
+  if (!sh) {
+    sh = ss.insertSheet('Design briefs');
+    sh.appendRow(['Time', 'Brief', 'Status', 'Name', 'Contact', 'Link code', 'Home', 'Answers', 'Folder', 'Pictures']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
 /* ---------- helpers ---------- */
 
 function root_() {
@@ -173,5 +248,6 @@ function out_(obj) {
 function setup() {
   root_();
   sheet_();
+  briefSheet_();
   Logger.log('Folder: ' + root_().getUrl());
 }
