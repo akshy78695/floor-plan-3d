@@ -402,7 +402,7 @@ async function sendBrief() {
     await post({ action: "brief_finish", brief: S.code, files: S.files.length });
     S.sent = S.code; save(); okMsg();
   } catch (e) {
-    setSent("bad", "Not sent yet", "Please check your internet and try again.", `<button class="btn" type="button" id="retryBtn">Try again</button>`);
+    setSent("bad", "Not sent yet", "Please check your internet and try again.", `<button class="btn" type="button" id="retryBtn">Try again</button><p class="why">${esc(String(e && e.message || e)).slice(0, 160)}</p>`);
     $("retryBtn").onclick = () => sendBrief();
   } finally { sending = false; }
 }
