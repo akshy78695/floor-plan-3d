@@ -1,6 +1,6 @@
 /* ===== Settings ===== */
 const CONFIG = {
-  backend: "",          // Google Apps Script web app URL (ends with /exec), same one the order form uses. Empty = answers go by Instagram.
+  backend: "https://script.google.com/macros/s/AKfycbxzdANJptGJ2DMBSPmYHhAHPK-11Y99F_20dHCL1cB0PG-bOVid6l5ljDlGOmqI-MlzTg/exec", // Google Apps Script web app URL (ends with /exec), same one the order form uses. Empty = answers go by Instagram.
   instagram: "dwellwalk"
 };
 /* ==================== */
