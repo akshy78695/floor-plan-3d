@@ -33,7 +33,8 @@ function doPost(e) {
     if (b.action === 'finish') return out_(finish_(b));
     return out_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
-    return out_({ ok: false, error: 'Server error. Please try again.' });
+    console.error(err && err.stack || err);
+    return out_({ ok: false, error: 'Server error: ' + String(err && err.message || err).slice(0, 200) });
   }
 }
 
