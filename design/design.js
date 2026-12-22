@@ -44,7 +44,8 @@ const STEPS = [
     { id: "mandir_none", t: "No mandir", none: true }] },
   { id: "dining", short: "Dining", kind: "single", kicker: "Dining", q: "Meals together", opts: [
     { id: "dine_folding", t: "Fold-down table", d: "Saves space" }, { id: "dine_round4", t: "Round, 4 seats" },
-    { id: "dine_rect6", t: "Six seats" }, { id: "dine_extend", t: "Extendable" }],
+    { id: "dine_rect6", t: "Six seats" }, { id: "dine_extend", t: "Extendable" },
+    { id: "dine_floor", t: "No dining table", d: "We sit together on the floor", skipExtra: true }],
     extra: { id: "seats", label: "Seats you need", chips: ["2", "4", "6", "8"] } },
   { id: "kitchen", short: "Kitchen", kind: "single", kicker: "Kitchen", q: "Your kitchen", opts: [
     { id: "kit_white", t: "Bright white" }, { id: "kit_twotone", t: "Wood & cream" }, { id: "kit_sage", t: "Sage green" },
@@ -188,7 +189,9 @@ function bind(st) {
     } else {
       S.a[st.id] = id;
       stage.querySelectorAll(".grid .tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.v === id));
-      if (!st.extra) setTimeout(() => cur() === st && next(), 380);
+      const o = st.opts.find(x => x.id === id);
+      if (st.extra && o && o.skipExtra) { S.a[st.extra.id] = st.extra.multi ? [] : ""; stage.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false")); }
+      if (!st.extra || (o && o.skipExtra)) setTimeout(() => cur() === st && next(), 380);
     }
     save(); updateNext();
   });
@@ -299,7 +302,7 @@ function briefText() {
   row("Floor", "floor"); row("Light", "light"); row("Seating", "sofa");
   L.push(`TV wall: ${label("tv", a.tv) || "-"}${a.tvSize ? ", TV " + a.tvSize : ""}`);
   row("Mandir", "mandir");
-  L.push(`Dining: ${label("dining", a.dining) || "-"}${a.seats ? ", " + a.seats + " seats" : ""}`);
+  L.push(`Dining: ${label("dining", a.dining) || "-"}${a.seats && a.dining !== "dine_floor" ? ", " + a.seats + " seats" : ""}`);
   L.push(`Kitchen: ${label("kitchen", a.kitchen) || "-"}${(a.appliances || []).length ? "; " + a.appliances.join(", ") : ""}`);
   if ((p.kids || 0) > 0) row("Kids' beds", "kids");
   row("Behind the bed", "bedwall"); row("Shower", "shower"); row("Toilet", "wc"); row("Bathroom tiles", "btile");

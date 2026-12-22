@@ -520,3 +520,19 @@ def light_neutral():
 @scene
 def light_cool():
     light_scene('#d4e2ff', 140)
+
+
+@scene
+def dine_floor():
+    """No dining table: family eats sitting on the floor (rug, floor cushions, low brass thali tray)."""
+    W, D = dining_room()
+    rug(1.9, 1.5, fabric('rug_f', '#b5623e'), (0.55, 0.85))
+    box((1.7, 1.3, 0.004), (0.65, 0.95, 0.012), fabric('rug_f2', '#e9d2a8'), bevel=0.002)
+    import math as _m
+    for i in range(6):
+        a = _m.radians(i * 60 + 30)
+        cushion((0.46, 0.46, 0.1), (1.5 + _m.cos(a) * 0.62, 1.6 + _m.sin(a) * 0.5, 0.016), fabric('fc%d' % (i % 3), ['#c8642c', '#e6b84a', '#2f5d5a'][i % 3]))
+    cyl(0.32, 0.12, (1.5, 1.6, 0.016), wood('chowki', '#9a6a43', '#6d4529'), bevel=0.01)
+    cyl(0.26, 0.015, (1.5, 1.6, 0.136), mat('brass', '#c9a25a', 0.25, metal=1), verts=64)
+    for dx, dy in ((-0.1, 0.05), (0.08, -0.06), (0.1, 0.1)):
+        cyl(0.05, 0.04, (1.5 + dx, 1.6 + dy, 0.15), mat('brass', '#c9a25a', 0.25, metal=1))
