@@ -1,7 +1,7 @@
 :root{color-scheme:light;--bg:#f3f1ec;--card:#ffffff;--tile:#ebe7e0;--ink:#121212;--mute:#6f6e6a;--line:#e3e0d9;--ok:#1f8a54;--bad:#c4262e;
 --ease:cubic-bezier(.2,.8,.2,1);--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:clip;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.02;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -37,7 +37,7 @@ a{color:inherit}
 @media(min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:720px){.grid.two{max-width:720px}}
-.tile{position:relative;display:flex;flex-direction:column;align-self:start;border:0;padding:0;background:none;text-align:left;cursor:pointer;border-radius:22px;transition:transform .35s var(--ease)}
+.tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-self:start;border:0;padding:0;background:none;text-align:left;cursor:pointer;border-radius:22px;transition:transform .35s var(--ease)}
 .tile .ph{position:relative;display:block;aspect-ratio:1;border-radius:22px;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 0%,#fbfaf7 0%,var(--tile) 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);transition:box-shadow .3s var(--ease)}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6%;opacity:0;transform:scale(.97);transition:opacity .6s ease,transform .9s var(--ease)}
