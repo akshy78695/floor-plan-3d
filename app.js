@@ -209,8 +209,10 @@ function finish(id, demo) {
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => S);
 if (!CONFIG.backend && !PREVIEW) {
-  $("formBody").innerHTML = `<div class="closed"><h3>Online orders open soon</h3><p>${CONFIG.whatsapp ? "Until then, send your floor plan on WhatsApp." : "Please check back in a little while."}</p>`
-    + (CONFIG.whatsapp ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(CONFIG.whatsapp)}">Send on WhatsApp</a>` : "") + `</div>`;
+  /* orders go through the design questions page, which saves to the owner's sheet */
+  $("formBody").innerHTML = `<div class="closed"><h3>Tell us about your home</h3><p>Pick the looks you love and add your floor plan. It takes about 3 minutes.</p>`
+    + `<a class="btn" href="design/">Start <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
+    + `<p class="from">Walkthroughs start from ₹2,199. We confirm the final price with you before we start.</p></div>`;
 } else {
   bindForm();
   const start = d => { if (d && d.type) S = Object.assign(S, d); drawAll(); };

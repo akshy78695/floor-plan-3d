@@ -120,6 +120,8 @@ details.more[open] summary::after{content:"−"}
 .done .id{font-family:"Inter Tight",sans-serif;font-size:20px;color:var(--ink);margin:10px 0 24px}
 .closed{text-align:center;color:var(--mute)}
 .closed h3{color:var(--ink);font-size:24px;margin-bottom:10px}
+.closed .btn{margin:18px 0 22px}
+.closed .from{font-size:13px;color:var(--mute);margin:0}
 /* walk-through section */
 .walk{position:relative;border-radius:26px;overflow:hidden;min-height:clamp(420px,62vh,600px);display:flex;align-items:flex-end;background:#1a1816 url(poster-wide.jpg) center/cover no-repeat;color:#fff}
 .walk::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,12,10,.88) 8%,rgba(14,12,10,.25) 55%,rgba(14,12,10,.05))}
@@ -167,7 +169,7 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
 <body>
 <header>
  <a class="brand" href="#top"><i></i><span id="brandName">Dwellwalk</span></a>
- <a class="btn" href="#order">Start</a>
+ <a class="btn" href="design/">Start</a>
 </header>
 
 <main id="top">
@@ -177,11 +179,11 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
    <div class="copy" id="copy">
     <h1>Your floor plan,<br>built in 3D.</h1>
     <p>Full HD walkthroughs. Priced for your budget.</p>
-    <a class="btn" href="#order">Get started <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="btn" href="design/">Get started <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
    </div>
    <div class="end" id="end">
     <h2>Every room, furnished.</h2>
-    <a class="btn" href="#order" tabindex="-1" id="endBtn">Send your floor plan</a>
+    <a class="btn" href="design/" tabindex="-1" id="endBtn">Send your floor plan</a>
    </div>
    <div class="flats" role="group" aria-label="Sample flat"><button type="button" id="fA" aria-pressed="true">Home A 1BHK</button><button type="button" id="fB" aria-pressed="false">Home B 1BHK</button></div>
    <span class="load" id="load"></span>
@@ -220,7 +222,7 @@ footer{padding:28px 20px 40px;text-align:center;font-size:13px;color:var(--mute)
 
  <section id="order">
   <div class="panel">
-   <h2>Your details</h2>
+   <h2>Start your home</h2>
    <form id="form" novalidate>
     <div id="formBody">
      <div style="display:grid;gap:22px">
