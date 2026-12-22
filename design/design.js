@@ -357,12 +357,12 @@ function setSent(state, h, p, ctas) {
 const sayHi = `<a class="btn light" href="${IG}" target="_blank" rel="noopener">Say hi on Instagram</a>`;
 function bindDone() {
   $("editBtn").onclick = () => { S.done = false; S.code = null; go(1, false); };
-  if (CONFIG.backend) return sendBrief();
   if (params.has("demo")) {   /* test run: shows the real Submitted screen, saves nothing */
     setSent("sending", "Sending…", "Saving your answers.");
     const first = (S.a.name || "").trim().split(" ")[0];
     return setTimeout(() => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`, sayHi), 1200);
   }
+  if (CONFIG.backend) return sendBrief();
   /* sending isn't switched on yet: never pretend it went, offer a copy instead */
   setSent("off", "Almost done", "Sending isn't switched on yet. Copy your answers and send them to us on Instagram.",
     `<button class="btn" type="button" id="copyBtn">Copy my answers</button>` + sayHi);
