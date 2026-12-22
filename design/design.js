@@ -252,7 +252,7 @@ function updateNext() {
   const ok = answered(st);
   const isLast = st.kind === "you";
   b.disabled = !ok && !optional;
-  b.firstChild.textContent = isLast ? "See my home " : (!ok && optional ? "Skip " : "Next ");
+  b.firstChild.textContent = isLast ? "Submit " : (!ok && optional ? "Skip " : "Next ");
 }
 function go(i, fwd) {
   const step = $("stage").firstElementChild;
@@ -324,7 +324,13 @@ function board() {
   }).join("");
   const pal = cols.length ? `<figure class="pal" style="animation-delay:0s"><div>${cols.map(c => `<i style="background:${c}"></i>`).join("")}</div><figcaption style="position:static;margin-top:10px;background:none;padding:0"><small>Colours</small>${esc((a.colours || []).join(", "))}</figcaption></figure>` : "";
   const dv = { video: "Video", walk: "3D walk", pics: "Pictures" };
-  return `<div class="done-h"><div><p class="kicker">Your home</p><h2 class="q">${a.name ? esc(a.name.split(" ")[0]) + "'s home, " : ""}in your words.</h2></div><span class="code">${esc(S.code || "")}</span></div>
+  return `<section class="sent" id="sent" data-state="sending">
+      <span class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h2 class="q" id="sentH">Sending…</h2>
+      <p class="sub" id="sentP">Saving your answers.</p>
+      <div class="ctas" id="ctas"></div>
+    </section>
+    <div class="done-h"><div><p class="kicker">Your answers</p><h2 class="q small">${a.name ? esc(a.name.split(" ")[0]) + "'s home" : "Your home"}</h2></div><span class="code">${esc(S.code || "")}</span></div>
     <div class="facts">
       <div><small>Home</small><b>${esc(label("home", a.home) || "-")}</b></div>
       <div><small>Family</small><b>${(p.adults || 0) + (p.seniors || 0) + (p.kids || 0)} people</b></div>
@@ -332,8 +338,7 @@ function board() {
       <div><small>Needed by</small><b>${esc(a.when || "No rush")}</b></div>
     </div>
     <div class="board">${pal}${figs}</div>
-    <p class="saved" id="saved"><i></i><span id="savedText"></span></p>
-    <div class="ctas" id="ctas"></div>
+    <div class="ctas"><button class="btn skip" type="button" id="editBtn">Change answers</button></div>
     <div class="toast" id="toast"></div>`;
 }
 function toast(t) { const el = $("toast"); if (!el) return; el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2600); }
@@ -345,20 +350,18 @@ async function copyBrief() {
   }
 }
 const IG = `https://ig.me/m/${CONFIG.instagram}`;
+function setSent(state, h, p, ctas) {
+  const box = $("sent"); if (!box) return;
+  box.dataset.state = state; $("sentH").textContent = h; $("sentP").textContent = p; $("ctas").innerHTML = ctas || "";
+}
+const sayHi = `<a class="btn light" href="${IG}" target="_blank" rel="noopener">Say hi on Instagram</a>`;
 function bindDone() {
-  const ctas = $("ctas"), sv = $("saved"), st = $("savedText");
-  const igBtn = (lbl, primary) => `<a class="btn ${primary ? "" : "light"}" id="igBtn" href="${IG}" target="_blank" rel="noopener">${lbl}</a>`;
-  const edit = `<button class="btn skip" type="button" id="editBtn">Change answers</button>`;
-  if (!CONFIG.backend) {
-    st.textContent = "Tap below. Your picks are copied, so just paste them in the chat.";
-    ctas.innerHTML = igBtn("Send to Dwellwalk on Instagram", true) + `<button class="btn light" type="button" id="copyBtn">Copy my picks</button>` + edit;
-    $("igBtn").addEventListener("click", () => { copyBrief().then(ok => toast(ok ? "Copied. Paste it in the chat." : "Tap Copy my picks, then paste in the chat.")); });
-  } else {
-    ctas.innerHTML = igBtn("Chat with us on Instagram", false) + `<button class="btn light" type="button" id="copyBtn">Copy my picks</button>` + edit;
-    sendBrief(sv, st);
-  }
-  $("copyBtn").onclick = () => copyBrief().then(ok => toast(ok ? "Copied" : "Couldn't copy on this phone"));
   $("editBtn").onclick = () => { S.done = false; S.code = null; go(1, false); };
+  if (CONFIG.backend) return sendBrief();
+  /* sending isn't switched on yet: never pretend it went, offer a copy instead */
+  setSent("off", "Almost done", "Sending isn't switched on yet. Copy your answers and send them to us on Instagram.",
+    `<button class="btn" type="button" id="copyBtn">Copy my answers</button>` + sayHi);
+  $("copyBtn").onclick = () => copyBrief().then(ok => toast(ok ? "Copied" : "Couldn't copy on this phone"));
 }
 
 /* ---------- saving to the Google sheet ---------- */
@@ -378,23 +381,24 @@ async function shrink(file, maxSide = 2000, q = .85) {
 }
 const toB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
 let sending = false;
-async function sendBrief(sv, st) {
+async function sendBrief() {
+  const first = (S.a.name || "").trim().split(" ")[0];
+  const okMsg = () => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`, sayHi);
+  if (S.sent && S.sent === S.code) return okMsg();
   if (sending) return;
-  if (S.sent === S.code) { sv.className = "saved ok"; st.textContent = "Saved. We'll message you soon."; return; }
-  sending = true; sv.className = "saved"; st.textContent = "Saving your home…";
+  sending = true; setSent("sending", "Sending…", "Saving your answers.");
   try {
     await post({ action: "brief_start", brief: S.code, ref: S.ref, answers: S.a, text: briefText() });
     for (let i = 0; i < S.files.length; i++) {
-      st.textContent = `Sending picture ${i + 1} of ${S.files.length}…`;
+      setSent("sending", "Sending…", `Sending picture ${i + 1} of ${S.files.length}.`);
       const f = await shrink(S.files[i]);
       await post({ action: "brief_file", brief: S.code, label: `Picture ${i + 1}`, mime: f.type || "image/jpeg", data: await toB64(f) });
     }
     await post({ action: "brief_finish", brief: S.code, files: S.files.length });
-    S.sent = S.code; save();
-    sv.className = "saved ok"; st.textContent = "Saved. We'll message you soon.";
+    S.sent = S.code; save(); okMsg();
   } catch (e) {
-    sv.className = "saved bad"; st.innerHTML = `Couldn't save just now. <a href="#" id="retry">Try again</a>, or send it on Instagram.`;
-    $("retry").onclick = ev => { ev.preventDefault(); sendBrief(sv, st); };
+    setSent("bad", "Not sent yet", "Please check your internet and try again.", `<button class="btn" type="button" id="retryBtn">Try again</button>`);
+    $("retryBtn").onclick = () => sendBrief();
   } finally { sending = false; }
 }
 

@@ -153,3 +153,18 @@ a{color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .bar[hidden]{display:none}
 .step.still{animation:none}
+
+/* submitted card */
+.sent{background:var(--card);border-radius:26px;padding:28px 22px;margin:6px 0 34px;box-shadow:0 20px 50px -30px rgba(0,0,0,.35);text-align:center;display:grid;justify-items:center;animation:rise .7s var(--ease) both}
+.sent .tick{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:#c9c5bd;margin-bottom:14px;transition:all .5s var(--ease)}
+.sent[data-state=ok] .tick{background:var(--ok);color:#fff;transform:scale(1.05)}
+.sent[data-state=sending] .tick svg{opacity:0}
+.sent[data-state=sending] .tick{background:conic-gradient(var(--ink) 25%,var(--bg) 0);animation:spin 1s linear infinite;-webkit-mask:radial-gradient(circle,transparent 26px,#000 27px);mask:radial-gradient(circle,transparent 26px,#000 27px)}
+.sent[data-state=bad] .tick,.sent[data-state=off] .tick{color:var(--mute)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sent .q{max-width:none}
+.sent .sub{max-width:34ch;margin-left:auto;margin-right:auto}
+.sent .ctas{justify-content:center;margin-top:20px}
+.sent .ctas:empty{display:none}
+.q.small{font-size:clamp(24px,5.6vw,34px)}
+.sent[data-state=bad] .tick,.sent[data-state=off] .tick{display:none}

@@ -30,8 +30,8 @@ GitHub refuses files over 100 MB, so the 136 MB video goes on YouTube (and is em
 ## 3. "Design your home" page (dwellwalk.com/design/)
 Customers tap pictures (style, floor, sofa, TV wall, mandir, dining, kitchen, kids' beds, bed wall, shower, toilet, tiles), say who lives there, and get a mood board of their picks at the end.
 
-- **Before the Google script is set up:** the last screen copies their picks and opens a chat with @dwellwalk on Instagram, so they paste the picks there.
-- **After the Google script is set up:** paste the same `/exec` link into `backend` at the top of `design/design.js` (and `app.js` for orders). Every finished brief then lands in the **Design briefs** tab of the same sheet, with a folder per brief (answers + any pictures they added) and an email to you. The Instagram button stays for chatting.
+- **Before the Google script is set up:** the Submit screen says sending is not switched on yet and offers a Copy button. Set up the script before sending the link to anyone.
+- **After the Google script is set up:** paste the same `/exec` link into `backend` at the top of `design/design.js` (and `app.js` for orders). Submit then saves each brief into the **Design briefs** tab of the same sheet, with a folder per brief (answers + any pictures they added) and an email to you, and the page shows "Submitted". A "Say hi on Instagram" button opens a chat with @dwellwalk if they want it; nothing opens by itself.
 - **Know who answered:** add a short code to the link you send, like `dwellwalk.com/design/?c=tower2b`. It shows in the sheet's "Link code" column and in the copied picks. Don't put the customer's name or address in the link.
 - Answers stay on the customer's phone while they go, so they can close the page and continue later.
 - Pictures are in `design/img/`, rendered in Blender from `design-tools/` (free, our own models).
