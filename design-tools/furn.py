@@ -440,3 +440,73 @@ def bathtub(L=1.6, w=0.75, m=None):
     m = m or mat('ceramic', '#fbfbf9', 0.08, coat=0.6)
     box((L, w, 0.56), (0, 0, 0), m, bevel=0.06, seg=5)
     box((L - 0.16, w - 0.16, 0.012), (0.08, 0.08, 0.556), mat('water', '#cfe6ec', 0.03, coat=1), bevel=0.04)
+
+
+def bunk_double(frame, linen, linen2, ladder=None):
+    """Bunk with a double bed below and a single on top."""
+    W, L, w2 = 1.4, 1.95, 0.95
+    box((W + 0.08, L + 0.08, 0.22), (-0.04, -0.04, 0.12), frame, bevel=0.015)
+    cushion((W - 0.02, L - 0.04, 0.16), (W / 2, L / 2, 0.32), linen)
+    x2 = W - w2
+    box((w2 + 0.08, L + 0.08, 0.2), (x2 - 0.04, -0.04, 1.3), frame, bevel=0.015)
+    cushion((w2 - 0.02, L - 0.04, 0.16), (x2 + w2 / 2, L / 2, 1.48), linen2)
+    for x in (-0.04, x2 - 0.04, W - 0.02):
+        for y in (-0.04, L - 0.02):
+            if x == -0.04:
+                box((0.06, 0.06, 0.6), (x, y, 0), frame, bevel=0.01)
+            else:
+                box((0.06, 0.06, 1.8), (x, y, 0), frame, bevel=0.01)
+    box((0.04, L * 0.6, 0.22), (x2 - 0.04, L * 0.35, 1.62), frame, bevel=0.01)
+    box((0.04, L + 0.08, 0.22), (W, -0.04, 1.62), frame, bevel=0.01)
+    lm = ladder or frame
+    for k in range(4):
+        box((0.04, 0.32, 0.03), (x2 - 0.06, 0.02, 0.4 + k * 0.32), lm, bevel=0.006)
+    box((0.04, 0.04, 1.75), (x2 - 0.06, 0.0, 0), lm); box((0.04, 0.04, 1.75), (x2 - 0.06, 0.32, 0), lm)
+    for xx in (0.35, 1.05):
+        cushion((0.5, 0.3, 0.12), (xx, L - 0.26, 0.45), fabric('pw', '#ffffff'), rot=(math.radians(-50), 0, 0))
+    cushion((0.5, 0.3, 0.12), (x2 + w2 / 2, L - 0.26, 1.61), fabric('pw', '#ffffff'), rot=(math.radians(-50), 0, 0))
+
+
+def cot(frame, linen):
+    """Baby cot with slatted sides."""
+    W, L, H = 0.7, 1.3, 0.95
+    for x in (0, W - 0.05):
+        for y in (0, L - 0.05):
+            box((0.05, 0.05, H), (x, y, 0), frame, bevel=0.01)
+    box((W, L, 0.06), (0, 0, 0.3), frame, bevel=0.01)
+    cushion((W - 0.06, L - 0.06, 0.1), (W / 2, L / 2, 0.36), linen)
+    for y0, y1, z in ((0, 0.04, 0.88), (L - 0.04, L, 0.88)):
+        box((W, 0.04, 0.05), (0, y0, z), frame, bevel=0.01)
+    for x0 in (0.0, W - 0.04):
+        box((0.04, L, 0.05), (x0, 0, 0.88), frame, bevel=0.01)
+    for i in range(1, 13):
+        y = i * L / 13
+        for x0 in (0.005, W - 0.035):
+            box((0.025, 0.025, 0.52), (x0, y, 0.36), frame, bevel=0.004)
+    for i in range(1, 7):
+        x = i * W / 7
+        for y0 in (0.005, L - 0.03):
+            box((0.025, 0.025, 0.52), (x, y0, 0.36), frame, bevel=0.004)
+    sphere(0.07, (W * 0.5, L * 0.3, 0.5), fabric('teddy', '#c89b6d'), scale=(1, 1, 1.1))
+
+
+def desk_two(m, top, chair_m):
+    box((2.0, 0.6, 0.035), (0, 0, 0.73), top, bevel=0.005)
+    for x in (0, 0.98, 1.96):
+        box((0.04, 0.6, 0.73), (x, 0, 0), m, bevel=0.004)
+    box((2.0, 0.3, 0.025), (0, 0.3, 1.15), top, bevel=0.004)
+    for x in (0.25, 1.25):
+        place(chair, (x + 0.46, -0.05, 0), 180, chair_m, None, None, 0.42)
+    box((0.02, 0.01, 0.55), (0.98, 0.58, 0.78), mat('pin', '#d9c3a2', 0.9), bevel=0)
+    box((1.9, 0.01, 0.5), (0.05, 0.59, 1.25), mat('pinb', '#d9c3a2', 0.9), bevel=0.002)
+
+
+def desk_wall(m, top, chair_m):
+    """Wall-mounted fold-down desk with shelves above."""
+    box((1.0, 0.04, 0.9), (0, 0.56, 0.55), m, bevel=0.004)
+    box((1.0, 0.5, 0.03), (0, 0.06, 0.73), top, bevel=0.005)
+    for x in (0.05, 0.92):
+        box((0.03, 0.02, 0.35), (x, 0.3, 0.38), mat('blk', '#1a1a1a', 0.35, metal=0.5), rot=(math.radians(-40), 0, 0))
+    for z in (1.55, 1.85):
+        box((1.0, 0.25, 0.025), (0, 0.35, z), top, bevel=0.004)
+    place(chair, (0.28 + 0.42, -0.25, 0), 180, chair_m, None, None, 0.42)

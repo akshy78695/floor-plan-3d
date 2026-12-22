@@ -536,3 +536,47 @@ def dine_floor():
     cyl(0.26, 0.015, (1.5, 1.6, 0.136), mat('brass', '#c9a25a', 0.25, metal=1), verts=64)
     for dx, dy in ((-0.1, 0.05), (0.08, -0.06), (0.1, 0.1)):
         cyl(0.05, 0.04, (1.5 + dx, 1.6 + dy, 0.15), mat('brass', '#c9a25a', 0.25, metal=1))
+
+
+@scene
+def kid_single():
+    W, D = kids_room()
+    place(single_bed, (0.15, D - 1.98, 0), 0, KF(), KL(), 0.95, 1.95, '#ffffff', fabric('kthrow', '#f0d9b5'))
+    place(nightstand, (1.2, D - 0.45, 0), 0, KF(), mat('brass', '#c9a25a', 0.25, metal=1))
+    place(plant, (2.6, D - 0.3, 0), 0, 0.9)
+
+@scene
+def kid_bunk_double():
+    W, D = kids_room()
+    place(bunk_double, (0.15, D - 2.05, 0), 0, KF(), KL2(), KL(), wood('oakl', '#d1ad80', '#b48f63'))
+
+@scene
+def kid_double():
+    W, D = kids_room()
+    place(bed, (0.35, D - 2.1, 0), 0, 1.5, 2.0, KF(), KL(), 'simple', KF(), fabric('kthrow', '#f0d9b5'), ('#ffffff', '#ffffff'), '#e9b9a0')
+
+@scene
+def kid_cot():
+    W, D = kids_room()
+    place(cot, (0.3, D - 1.45, 0), 0, KF(), KL2())
+    place(single_bed, (1.3, D - 1.98, 0), 0, KF(), KL(), 0.95)
+
+@scene
+def study_one():
+    W, D = kids_room()
+    place(study_desk, (0.4, D - 0.56, 0), 0, KF(), wood('oakl', '#d1ad80', '#b48f63'))
+    place(chair, (0.8, D - 0.95, 0), 0, mat('kchair', '#9bb7c9', 0.5))
+    for z in (1.25, 1.6):
+        box((1.1, 0.25, 0.025), (0.4, D - 0.25, z), wood('oakl', '#d1ad80', '#b48f63'))
+    place(plant, (2.5, D - 0.3, 0), 0, 0.9)
+
+@scene
+def study_two():
+    W, D = kids_room()
+    place(desk_two, (0.4, D - 0.6, 0), 0, KF(), wood('oakl', '#d1ad80', '#b48f63'), mat('kchair', '#9bb7c9', 0.5))
+
+@scene
+def study_wall():
+    W, D = kids_room()
+    place(desk_wall, (0.6, D - 0.6, 0), 0, KF(), wood('oakl', '#d1ad80', '#b48f63'), mat('kchair', '#e9b9a0', 0.5))
+    place(plant, (2.4, D - 0.3, 0), 0, 0.9)

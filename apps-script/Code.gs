@@ -121,11 +121,17 @@ function brief_(b) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      if (parent.getFoldersByName(b.brief).hasNext()) return { ok: true };
-      const folder = parent.createFolder(b.brief);
       const text = String(b.text || '').slice(0, 8000);
-      folder.createFile('brief.txt', text, MimeType.PLAIN_TEXT);
-      folder.createFile('answers.json', JSON.stringify(b.answers || {}, null, 2).slice(0, 20000), MimeType.PLAIN_TEXT);
+      const found = parent.getFoldersByName(b.brief);
+      let folder;
+      if (found.hasNext()) {
+        folder = found.next();
+        if (hasRow_(b.brief)) return { ok: true };       // already saved
+      } else {
+        folder = parent.createFolder(b.brief);
+        folder.createFile('brief.txt', text, MimeType.PLAIN_TEXT);
+        folder.createFile('answers.json', JSON.stringify(b.answers || {}, null, 2).slice(0, 20000), MimeType.PLAIN_TEXT);
+      }
       const a = b.answers || {};
       const s = function (v, n) { v = String(v == null ? '' : v).slice(0, n || 300); return /^[=+\-@]/.test(v) ? "'" + v : v; };
       try {
@@ -142,9 +148,10 @@ function brief_(b) {
     const bytes = Utilities.base64Decode(String(b.data || ''));
     if (!bytes.length) return { ok: false, error: 'Empty file.' };
     if (bytes.length > MAX_FILE_BYTES) return { ok: false, error: 'File too big.' };
-    const mime = /^image\//.test(String(b.mime)) ? String(b.mime) : 'image/jpeg';
+    const mime = /^(image\/|application\/pdf$)/.test(String(b.mime)) ? String(b.mime) : 'image/jpeg';
     const label = String(b.label || 'Picture').replace(/[^\w ()-]/g, '').slice(0, 40);
-    folder.createFile(Utilities.newBlob(bytes, mime, label + (mime === 'image/png' ? '.png' : '.jpg')));
+    const ext = mime === 'application/pdf' ? '.pdf' : (mime === 'image/png' ? '.png' : '.jpg');
+    folder.createFile(Utilities.newBlob(bytes, mime, label + ext));
     return { ok: true };
   }
   if (b.action === 'brief_finish') {
@@ -172,6 +179,14 @@ function brief_(b) {
     return { ok: true };
   }
   return { ok: false, error: 'Unknown action.' };
+}
+
+function hasRow_(brief) {
+  try {
+    const sh = briefSheet_();
+    const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+    return ids.some(function (r) { return r[0] === brief; });
+  } catch (e) { return false; }
 }
 
 function sub_(parent, name) {

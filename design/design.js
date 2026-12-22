@@ -51,9 +51,18 @@ const STEPS = [
     { id: "kit_white", t: "Bright white" }, { id: "kit_twotone", t: "Wood & cream" }, { id: "kit_sage", t: "Sage green" },
     { id: "kit_dark", t: "Charcoal & brass" }],
     extra: { id: "appliances", label: "Show these", multi: true, chips: ["Chimney", "Built-in oven", "Microwave", "Dishwasher", "Double-door fridge", "Water purifier", "Washing machine"] } },
-  { id: "kids", short: "Kids", kind: "single", kicker: "Kids' room", q: "Beds for the kids", when: a => (a.people && a.people.kids > 0), opts: [
-    { id: "kid_bunk", t: "Bunk bed" }, { id: "kid_trundle", t: "Pull-out bed" }, { id: "kid_loft", t: "Loft bed + desk" },
-    { id: "kid_twin", t: "Two beds" }, { id: "kid_study", t: "Bed + study" }] },
+  { id: "kids", short: "Kids", kind: "multi", max: 2, kicker: "Kids' room", q: "Beds for the kids", sub: "Pick one or two.", when: a => (a.people && a.people.kids > 0), opts: [
+    { id: "kid_single", t: "Single bed" }, { id: "kid_twin", t: "Two single beds" }, { id: "kid_bunk", t: "Bunk bed" },
+    { id: "kid_bunk_double", t: "Bunk, double below", d: "Sleeps two or three" }, { id: "kid_double", t: "Double bed", d: "Kids share" },
+    { id: "kid_trundle", t: "Pull-out bed" }, { id: "kid_loft", t: "Loft bed + desk" },
+    { id: "kid_cot", t: "Baby cot", show: a => ((a.people && a.people.ages) || []).includes("0-3") }] },
+  { id: "kidstudy", short: "Study", kind: "single", kicker: "Kids' room", q: "A place to study", when: a => (a.people && a.people.kids > 0), opts: [
+    { id: "study_one", t: "Desk for one" }, { id: "study_two", t: "Desk for two", d: "Side by side" },
+    { id: "study_wall", t: "Fold-down desk", d: "Saves floor space" }, { id: "study_none", t: "No study table yet", none: true }] },
+  { id: "kidextras", kind: "chipsets", optional: true, kicker: "Kids' room", q: "A few more things", when: a => (a.people && a.people.kids > 0), sets: [
+    { id: "kidAlso", label: "Also in the room", multi: true, chips: ["Wardrobe", "Toy storage", "Bookshelf", "Play corner", "Pin-up board", "Bed safety rail", "Night light"] },
+    { id: "kidFeel", label: "Room feel", chips: ["Calm & neutral", "Soft pastels", "Bright & fun", "A theme they love"] },
+    { id: "kidShare", label: "Who sleeps here", chips: ["Only the kids", "Kids + a parent", "Kids + grandparent"] }] },
   { id: "bedwall", short: "Bed wall", kind: "single", kicker: "Main bedroom", q: "Behind your bed", opts: [
     { id: "bw_upholstered", t: "Soft panels" }, { id: "bw_wave", t: "Sand waves" }, { id: "bw_slats", t: "Wood slats" },
     { id: "bw_simple", t: "Simple & tall" }] },
@@ -138,7 +147,9 @@ function render(dir = 1) {
   } else if (st.kind === "single" || st.kind === "multi") {
     const v = S.a[st.id];
     const on = id => st.kind === "multi" ? (v || []).includes(id) : v === id;
-    h = head(st) + `<div class="grid ${st.grid || ""}" data-step="${st.id}">${st.opts.map(o => tile(o, on(o.id))).join("")}</div>` + (st.extra ? chips(st.extra) : "");
+    h = head(st) + `<div class="grid ${st.grid || ""}" data-step="${st.id}">${st.opts.filter(o => !o.show || o.show(S.a)).map(o => tile(o, on(o.id))).join("")}</div>` + (st.extra ? chips(st.extra) : "");
+  } else if (st.kind === "chipsets") {
+    h = head(st) + st.sets.map(chips).join("");
   } else if (st.kind === "colours") {
     const v = S.a.colours || [];
     h = head(st) + `<div class="sw">${COLOURS.map(([n, c]) => `<button type="button" data-col="${n}" aria-pressed="${v.includes(n)}"><span class="dot" style="background:${c}"></span><span class="n">${n}</span></button>`).join("")}</div>`;
@@ -151,7 +162,7 @@ function render(dir = 1) {
       + chips({ id: "ceiling", label: "Ceiling height", chips: ["9 ft", "10 ft", "11 ft", "Not sure"] })
       + chips({ id: "sizes", label: "Room sizes on the floor plan", chips: ["All correct", "Some are off", "Not sure"] })
       + `<div class="field"><input id="sizeNote" type="text" maxlength="300" placeholder="Anything we should fix? e.g. hall is 11 x 14 ft" value="${esc(S.a.sizeNote || "")}"></div>`
-      + `<label class="drop"><input id="pics" type="file" accept="image/*" multiple><span class="ic">${ICONS.up}</span><span><b>Add pictures you love</b><small>Floor plan, a room you saw, anything. Optional.</small></span></label><div class="thumbs" id="thumbs"></div>`;
+      + `<label class="drop"><input id="pics" type="file" accept="image/*,application/pdf,.pdf" multiple><span class="ic">${ICONS.up}</span><span><b>Add pictures or PDFs</b><small>Floor plan, a room you saw, anything. Optional.</small></span></label><p class="err" id="fileErr"></p><div class="thumbs" id="thumbs"></div>`;
   } else if (st.kind === "deliver") {
     const v = S.a.deliver || [];
     const D = [["video", "Video walkthrough", "Full HD, room by room"], ["walk", "3D walk link", "Walk around on your phone"], ["pics", "Room pictures", "Sharp stills of each room"]];
@@ -219,7 +230,16 @@ function bind(st) {
   }));
   if (st.kind === "details") {
     $("sizeNote").oninput = e => { S.a.sizeNote = e.target.value; save(); };
-    $("pics").onchange = e => { [...e.target.files].slice(0, 6 - S.files.length).forEach(f => { if (/^image\//.test(f.type)) S.files.push(f); }); e.target.value = ""; thumbs(); updateNext(); };
+    $("pics").onchange = e => {
+      let big = 0;
+      [...e.target.files].slice(0, 8 - S.files.length).forEach(f => {
+        const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+        if (pdf && f.size > 20 * 1048576) { big++; return; }
+        if (/^image\//.test(f.type) || pdf) S.files.push(f);
+      });
+      $("fileErr").textContent = big ? "That PDF is over 20 MB. Please send a smaller one." : "";
+      e.target.value = ""; thumbs(); updateNext();
+    };
     thumbs();
   }
   if (st.kind === "you") {
@@ -231,7 +251,8 @@ function bind(st) {
 }
 function thumbs() {
   const t = $("thumbs"); if (!t) return;
-  t.innerHTML = S.files.map((f, i) => `<span><img alt="" src="${URL.createObjectURL(f)}"><button type="button" data-x="${i}" aria-label="Remove picture">×</button></span>`).join("");
+  const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  t.innerHTML = S.files.map((f, i) => `<span>${isPdf(f) ? `<b class="pdf">PDF</b>` : `<img alt="" src="${URL.createObjectURL(f)}">`}<button type="button" data-x="${i}" aria-label="Remove file">×</button></span>`).join("");
   t.querySelectorAll("button").forEach(b => b.onclick = () => { S.files.splice(+b.dataset.x, 1); thumbs(); });
 }
 function answered(st) {
@@ -281,10 +302,10 @@ const label = (stepId, optId) => { const s = STEPS.find(x => x.id === stepId); c
 function picks() {
   const a = S.a, out = [];
   (a.style || []).forEach(id => out.push(["Style", id]));
-  ["floor", "light", "sofa", "tv", "mandir", "dining", "kitchen", "kids", "bedwall", "shower", "wc", "btile"].forEach(k => {
+  ["floor", "light", "sofa", "tv", "mandir", "dining", "kitchen", "kids", "kidstudy", "bedwall", "shower", "wc", "btile"].forEach(k => {
     const st = STEPS.find(s => s.id === k);
     if (st.when && !st.when(a)) return;
-    if (a[k]) out.push([st.short || st.q, a[k]]);
+    [].concat(a[k] || []).forEach(v => out.push([st.short || st.q, v]));
   });
   return out;
 }
@@ -304,12 +325,18 @@ function briefText() {
   row("Mandir", "mandir");
   L.push(`Dining: ${label("dining", a.dining) || "-"}${a.seats && a.dining !== "dine_floor" ? ", " + a.seats + " seats" : ""}`);
   L.push(`Kitchen: ${label("kitchen", a.kitchen) || "-"}${(a.appliances || []).length ? "; " + a.appliances.join(", ") : ""}`);
-  if ((p.kids || 0) > 0) row("Kids' beds", "kids");
+  if ((p.kids || 0) > 0) {
+    L.push(`Kids' beds: ${[].concat(a.kids || []).map(v => label("kids", v)).join(" + ") || "-"}`);
+    row("Kids' study", "kidstudy");
+    if ((a.kidAlso || []).length) L.push(`Kids' room also: ${a.kidAlso.join(", ")}`);
+    if (a.kidFeel) L.push(`Kids' room feel: ${a.kidFeel}`);
+    if (a.kidShare) L.push(`Who sleeps in the kids' room: ${a.kidShare}`);
+  }
   row("Behind the bed", "bedwall"); row("Shower", "shower"); row("Toilet", "wc"); row("Bathroom tiles", "btile");
   L.push(`Ceiling: ${a.ceiling || "-"}`, `Plan sizes: ${a.sizes || "-"}${a.sizeNote ? " (" + a.sizeNote + ")" : ""}`);
   const dv = { video: "Video walkthrough", walk: "3D walk link", pics: "Room pictures" };
   L.push(`Make: ${(a.deliver || []).map(x => dv[x]).join(", ") || "-"}`, `Needed by: ${a.when || "-"}`);
-  if (S.files.length) L.push(`Pictures added: ${S.files.length}`);
+  if (S.files.length) L.push(`Files added: ${S.files.length}`);
   if (a.notes) L.push(`Notes: ${a.notes}`);
   return L.join("\n");
 }
@@ -395,9 +422,10 @@ async function sendBrief() {
   try {
     await post({ action: "brief_start", brief: S.code, ref: S.ref, answers: S.a, text: briefText() });
     for (let i = 0; i < S.files.length; i++) {
-      setSent("sending", "Sending…", `Sending picture ${i + 1} of ${S.files.length}.`);
-      const f = await shrink(S.files[i]);
-      await post({ action: "brief_file", brief: S.code, label: `Picture ${i + 1}`, mime: f.type || "image/jpeg", data: await toB64(f) });
+      setSent("sending", "Sending…", `Sending file ${i + 1} of ${S.files.length}.`);
+      const raw = S.files[i], pdf = raw.type === "application/pdf" || /\.pdf$/i.test(raw.name);
+      const f = pdf ? raw : await shrink(raw);
+      await post({ action: "brief_file", brief: S.code, label: `${pdf ? "File" : "Picture"} ${i + 1}`, mime: pdf ? "application/pdf" : (f.type || "image/jpeg"), data: await toB64(f) });
     }
     await post({ action: "brief_finish", brief: S.code, files: S.files.length });
     S.sent = S.code; save(); okMsg();
