@@ -364,7 +364,6 @@ function briefText() {
   L.push(`Ceiling: ${a.ceiling || "-"}`, `Plan sizes: ${a.sizes || "-"}${a.sizeNote ? " (" + a.sizeNote + ")" : ""}`);
   const dv = { video: "Video walkthrough", walk: "3D walk link", pics: "Room pictures" };
   L.push(`Make: ${(a.deliver || []).map(x => dv[x]).join(", ") || "-"}`, `Needed by: ${a.when || "-"}`);
-  L.push(`Contact: ${a.contact || "-"}`);
   L.push(`Floor plan: ${S.files.length ? S.files.length + " file(s) attached" : a.planLater ? "will send on Instagram" : "-"}`);
   if (a.notes) L.push(`Notes: ${a.notes}`);
   return L.join("\n");
@@ -413,18 +412,18 @@ function setSent(state, h, p, ctas) {
 const doneText = first => S.a.planLater && !S.files.length
   ? `Thank you${first ? ", " + first : ""}. Please send your floor plan to @${CONFIG.instagram} on Instagram with your code ${S.code || ""}.`
   : `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`;
-const sayHi = `<a class="btn light" href="${IG}" target="_blank" rel="noopener">Say hi on Instagram</a>`;
+const sayHiBtn = () => `<a class="btn light" href="${IG}" target="_blank" rel="noopener">${S.a.planLater && !S.files.length ? "Send my plan on Instagram" : "Say hi on Instagram"}</a>`;
 function bindDone() {
   $("editBtn").onclick = () => { S.done = false; S.code = null; go(1, false); };
   if (params.has("demo")) {   /* test run: shows the real Submitted screen, saves nothing */
     setSent("sending", "Sending…", "Saving your answers.");
     const first = (S.a.name || "").trim().split(" ")[0];
-    return setTimeout(() => setSent("ok", "Submitted", doneText(first), sayHi), 1200);
+    return setTimeout(() => setSent("ok", "Submitted", doneText(first), sayHiBtn()), 1200);
   }
   if (CONFIG.backend) return sendBrief();
   /* sending isn't switched on yet: never pretend it went, offer a copy instead */
   setSent("off", "Almost done", "Sending isn't switched on yet. Copy your answers and send them to us on Instagram.",
-    `<button class="btn" type="button" id="copyBtn">Copy my answers</button>` + sayHi);
+    `<button class="btn" type="button" id="copyBtn">Copy my answers</button>` + sayHiBtn());
   $("copyBtn").onclick = () => copyBrief().then(ok => toast(ok ? "Copied" : "Couldn't copy on this phone"));
 }
 
@@ -447,7 +446,7 @@ const toB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.
 let sending = false;
 async function sendBrief() {
   const first = (S.a.name || "").trim().split(" ")[0];
-  const okMsg = () => setSent("ok", "Submitted", doneText(first), sayHi);
+  const okMsg = () => setSent("ok", "Submitted", doneText(first), sayHiBtn());
   if (S.sent && S.sent === S.code) return okMsg();
   if (sending) return;
   sending = true; setSent("sending", "Sending…", "Saving your answers.");
