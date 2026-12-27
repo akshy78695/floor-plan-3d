@@ -468,6 +468,10 @@ async function sendBrief() {
 }
 
 /* start: a finished brief opens on its board, otherwise on the intro (with Continue if they left halfway) */
+if (params.has("jump")) {   /* test copy only: start on the last question with sample answers */
+  S.a = { home: "1bhk", people: { adults: 2, seniors: 0, kids: 0, ages: [] }, style: "style_warm", deliver: ["video", "walk"], when: "No rush" };
+  S.done = false; S.code = null; S.sent = null; S.i = live().findIndex(s => s.kind === "you"); save(); render(1);
+} else
 if (S.done && S.code) S.i = live().length - 1;
 else { S.done = false; S.resume = Math.min(S.i, live().length - 2); S.i = 0; }
-render(1);
+if (!params.has("jump")) render(1);
