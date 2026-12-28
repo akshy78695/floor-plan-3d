@@ -387,7 +387,7 @@ function bindDone() {
   if (params.has("demo")) {   /* test run: shows the real Submitted screen, saves nothing */
     setSent("sending", "Sending…", "Saving your answers.");
     const first = (S.a.name || "").trim().split(" ")[0];
-    return setTimeout(() => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`, sayHi), 1200);
+    return setTimeout(() => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers. We'll send your price soon, and your first look comes within 3 days of your first payment.`, sayHi), 1200);
   }
   if (CONFIG.backend) return sendBrief();
   /* sending isn't switched on yet: never pretend it went, offer a copy instead */
@@ -415,7 +415,7 @@ const toB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.
 let sending = false;
 async function sendBrief() {
   const first = (S.a.name || "").trim().split(" ")[0];
-  const okMsg = () => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`, sayHi);
+  const okMsg = () => setSent("ok", "Submitted", `Thank you${first ? ", " + first : ""}. We have your answers. We'll send your price soon, and your first look comes within 3 days of your first payment.`, sayHi);
   if (S.sent && S.sent === S.code) return okMsg();
   if (sending) return;
   sending = true; setSent("sending", "Sending…", "Saving your answers.");

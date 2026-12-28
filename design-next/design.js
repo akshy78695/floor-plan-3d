@@ -410,8 +410,8 @@ function setSent(state, h, p, ctas) {
   box.dataset.state = state; $("sentH").textContent = h; $("sentP").textContent = p; $("ctas").innerHTML = ctas || "";
 }
 const doneText = first => S.a.planLater && !S.files.length
-  ? `Thank you${first ? ", " + first : ""}. Please send your floor plan to @${CONFIG.instagram} on Instagram with your code ${S.code || ""}.`
-  : `Thank you${first ? ", " + first : ""}. We have your answers and will get back to you soon.`;
+  ? `Thank you${first ? ", " + first : ""}. Please send your floor plan to @${CONFIG.instagram} on Instagram with your code ${S.code || ""}. Your first look comes within 3 days of your plan and first payment.`
+  : `Thank you${first ? ", " + first : ""}. We have your answers. We'll send your price soon, and your first look comes within 3 days of your first payment.`;
 const sayHiBtn = () => `<a class="btn light" href="${IG}" target="_blank" rel="noopener">${S.a.planLater && !S.files.length ? "Send my plan on Instagram" : "Say hi on Instagram"}</a>`;
 function bindDone() {
   $("editBtn").onclick = () => { S.done = false; S.code = null; go(1, false); };
