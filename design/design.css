@@ -171,6 +171,21 @@ a{color:inherit}
 .sent .why{flex-basis:100%;text-align:center;font-size:12px;color:var(--mute);margin:12px 0 0}
 .thumbs .pdf{display:grid;place-items:center;width:100%;height:100%;font-size:13px;font-weight:600;color:var(--bad);background:var(--card)}
 .plan{max-width:560px}
-.plan .drop{margin-top:26px}
-.chip.later{margin-top:12px}
-.chip.later[hidden]{display:none}
+
+/* floor plan: two big choices */
+.plan{margin-top:26px}
+.plan .lab{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{position:relative;display:grid;justify-items:center;gap:10px;padding:20px 10px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.pick:active{transform:scale(.97)}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pick .ic{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--ink)}
+.pick b{font-weight:600;font-size:15px}
+.pick[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick[aria-pressed=true] .ic{background:rgba(255,255,255,.14);color:#fff}
+/* finish screen when the plan comes on Instagram */
+.sent.ig .ctas{width:100%}
+.btn.ig{width:100%;max-width:320px;min-height:58px;font-size:16px;color:#fff;background:linear-gradient(45deg,#f09433,#e6683c 30%,#dc2743 55%,#cc2366 75%,#bc1888)}
+.btn.ig svg{flex:none}
+.igcode{text-align:center;font-size:12px;letter-spacing:.06em;color:var(--mute);margin:-18px 0 18px}
+.igedit{justify-content:center}

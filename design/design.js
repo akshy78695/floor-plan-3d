@@ -122,6 +122,7 @@ const ICONS = {
   adult: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg>',
   senior: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="6.5" r="3"/><path d="M5 20c.6-3.6 2.8-6 6-6 1.6 0 3 .6 4 1.6M18 13v8M18 13c1.2 0 2 .8 2 2"/></svg>',
   kid: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="9" r="3"/><path d="M7 20c.6-3 2.4-5 5-5s4.4 2 5 5"/></svg>',
+  ig: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>',
   up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
 };
 
@@ -169,15 +170,17 @@ function render(dir = 1) {
     h = head(st) + `<div class="chips block" data-ex="deliver" data-multi="1">${D.map(([k, t]) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${v.includes(k)}">${t}</button>`).join("")}</div>`
       + chips({ id: "when", label: "Needed by", chips: ["This week", "In 2 weeks", "This month", "No rush"] });
   } else if (st.kind === "you") {
-    h = head(st) + `<p class="sub">So we can plan your home and reach you.</p>
+    h = head(st) + `
       <div class="field"><input id="nm" type="text" autocomplete="name" maxlength="80" placeholder="Your name" value="${esc(S.a.name || "")}"></div>
       <div class="field"><input id="ct" type="text" maxlength="80" placeholder="Instagram @, phone or email" value="${esc(S.a.contact || "")}"></div>
-      <div class="plan" id="planBox">
-        <label class="drop"><input id="pics" type="file" accept="image/*,application/pdf,.pdf" multiple><span class="ic">${ICONS.up}</span><span><b>Your floor plan</b><small>A photo or PDF, with room sizes if you have them.</small></span></label>
+      <div class="plan" id="planBox"><span class="lab">Floor plan</span>
+        <div class="two">
+          <label class="pick" id="upPick" aria-pressed="${S.files.length > 0}"><input id="pics" type="file" accept="image/*,application/pdf,.pdf" multiple><span class="ic">${ICONS.up}</span><b>Upload</b></label>
+          <button class="pick" type="button" id="laterBtn" aria-pressed="${!!S.a.planLater && !S.files.length}"><span class="ic">${ICONS.ig}</span><b>On Instagram</b></button>
+        </div>
         <p class="err" id="fileErr"></p><div class="thumbs" id="thumbs"></div>
-        <button class="chip later" type="button" id="laterBtn" aria-pressed="${!!S.a.planLater}">I'll send the plan on Instagram</button>
       </div>
-      <div class="field"><textarea id="nt" maxlength="1200" placeholder="Anything else? Optional">${esc(S.a.notes || "")}</textarea></div><p class="err" id="err"></p>`;
+      <div class="field"><textarea id="nt" maxlength="1200" placeholder="Notes (optional)">${esc(S.a.notes || "")}</textarea></div><p class="err" id="err"></p>`;
   } else if (st.kind === "done") {
     h = board();
   }
@@ -250,7 +253,7 @@ function bind(st) {
   if (st.kind === "you") {
     $("nm").oninput = e => { S.a.name = e.target.value; save(); updateNext(); };
     $("ct").oninput = e => { S.a.contact = e.target.value; save(); youCheck(); };
-    $("laterBtn").onclick = () => { S.a.planLater = !S.a.planLater; $("laterBtn").setAttribute("aria-pressed", S.a.planLater); save(); youCheck(); };
+    $("laterBtn").onclick = () => { S.a.planLater = true; S.files = []; thumbs(); save(); youCheck(); };
     $("nt").oninput = e => { S.a.notes = e.target.value; save(); };
   }
   if (st.kind === "done") bindDone();
@@ -260,7 +263,10 @@ function thumbs() {
   const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
   t.innerHTML = S.files.map((f, i) => `<span>${isPdf(f) ? `<b class="pdf">PDF</b>` : `<img alt="" src="${URL.createObjectURL(f)}">`}<button type="button" data-x="${i}" aria-label="Remove file">×</button></span>`).join("");
   t.querySelectorAll("button").forEach(b => b.onclick = () => { S.files.splice(+b.dataset.x, 1); thumbs(); youCheck(); });
-  const lb = $("laterBtn"); if (lb) lb.hidden = S.files.length > 0;
+  if (S.files.length) S.a.planLater = false;
+  const lb = $("laterBtn"), up = $("upPick");
+  if (lb) lb.setAttribute("aria-pressed", !!S.a.planLater && !S.files.length);
+  if (up) up.setAttribute("aria-pressed", S.files.length > 0);
 }
 /* a way to reach them: an Instagram name, an email, or a phone number */
 function contactOk(v) {
@@ -271,16 +277,16 @@ function contactOk(v) {
 }
 function youMissing() {
   const a = S.a, m = [];
-  if ((a.name || "").trim().length < 2) m.push("your name");
-  if (!contactOk(a.contact)) m.push("your Instagram name, phone or email");
-  if (!S.files.length && !a.planLater) m.push("your floor plan (or tap \u201cI'll send the plan on Instagram\u201d)");
+  if ((a.name || "").trim().length < 2) m.push("name");
+  if (!contactOk(a.contact)) m.push("contact");
+  if (!S.files.length && !a.planLater) m.push("floor plan");
   return m;
 }
 let youTried = false;
 function youCheck() {
   const e = $("err"); if (!e || cur().kind !== "you") return;
   const m = youMissing();
-  e.textContent = youTried && m.length ? "Please add " + m.join(", ") + "." : "";
+  e.textContent = youTried && m.length ? "Add your " + m.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "";
 }
 function answered(st) {
   const a = S.a;
@@ -309,9 +315,9 @@ function go(i, fwd) {
 }
 function next() {
   const st = cur();
-  if (st.kind === "you" && !answered(st)) { youTried = true; youCheck(); const m = youMissing()[0] || ""; (m.startsWith("your name") ? $("nm") : m.startsWith("your Insta") ? $("ct") : $("planBox")).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  if (st.kind === "you" && !answered(st)) { youTried = true; youCheck(); const m = youMissing()[0] || ""; (m === "name" ? $("nm") : m === "contact" ? $("ct") : $("planBox")).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   if (!answered(st) && !(st.kind === "colours" || st.optional)) return;
-  if (st.kind === "you") { S.done = true; S.code = S.code || briefCode(); }
+  if (st.kind === "you") { S.done = true; S.code = S.code || briefCode(); if (igMode()) copyText(igText()); }
   go(live().indexOf(st) + 1, true);
 }
 $("nextBtn").onclick = next;
@@ -368,8 +374,20 @@ function briefText() {
   if (a.notes) L.push(`Notes: ${a.notes}`);
   return L.join("\n");
 }
+const igMode = () => !!S.a.planLater && !S.files.length;
+const igText = () => `Hi Dwellwalk, my code is ${S.code || ""}. Here is my floor plan:`;
+function copyText(t) { try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} }
 function board() {
   const a = S.a, p = a.people || {};
+  if (igMode()) return `<section class="sent ig" id="sent" data-state="sending">
+      <span class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h2 class="q" id="sentH">Sending…</h2>
+      <p class="sub" id="sentP"></p>
+      <div class="ctas" id="ctas"></div>
+    </section>
+    <p class="igcode">${esc(S.code || "")}</p>
+    <div class="ctas igedit"><button class="btn skip" type="button" id="editBtn">Change answers</button></div>
+    <div class="toast" id="toast"></div>`;
   const cols = (a.colours || []).map(n => (COLOURS.find(c => c[0] === n) || [, "#ddd"])[1]);
   const figs = picks().map(([k, id], i) => {
     const st = STEPS.find(s => s.opts && s.opts.some(o => o.id === id));
@@ -409,16 +427,19 @@ function setSent(state, h, p, ctas) {
   const box = $("sent"); if (!box) return;
   box.dataset.state = state; $("sentH").textContent = h; $("sentP").textContent = p; $("ctas").innerHTML = ctas || "";
 }
-const doneText = first => S.a.planLater && !S.files.length
-  ? `Thank you${first ? ", " + first : ""}. Please send your floor plan to @${CONFIG.instagram} on Instagram with your code ${S.code || ""}. Your first look comes within 3 days of your plan and first payment.`
+const doneText = first => igMode()
+  ? "Now send us a photo of your plan."
   : `Thank you${first ? ", " + first : ""}. We have your answers. We'll send your price soon, and your first look comes within 3 days of your first payment.`;
-const sayHiBtn = () => `<a class="btn light" href="${IG}" target="_blank" rel="noopener">${S.a.planLater && !S.files.length ? "Send my plan on Instagram" : "Say hi on Instagram"}</a>`;
+const sayHiBtn = () => igMode()
+  ? `<a class="btn ig" id="igBtn" href="${IG}" target="_blank" rel="noopener">${ICONS.ig} Open Instagram</a>`
+  : `<a class="btn light" href="${IG}" target="_blank" rel="noopener">Say hi on Instagram</a>`;
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#igBtn"); if (b) { copyText(igText()); toast("Code copied. Paste it with your plan."); } });
 function bindDone() {
   $("editBtn").onclick = () => { S.done = false; S.code = null; go(1, false); };
   if (params.has("demo")) {   /* test run: shows the real Submitted screen, saves nothing */
     setSent("sending", "Sending…", "Saving your answers.");
     const first = (S.a.name || "").trim().split(" ")[0];
-    return setTimeout(() => setSent("ok", "Submitted", doneText(first), sayHiBtn()), 1200);
+    return setTimeout(() => setSent("ok", igMode() ? "One last tap" : "Submitted", doneText(first), sayHiBtn()), 1200);
   }
   if (CONFIG.backend) return sendBrief();
   /* sending isn't switched on yet: never pretend it went, offer a copy instead */
@@ -446,7 +467,7 @@ const toB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.
 let sending = false;
 async function sendBrief() {
   const first = (S.a.name || "").trim().split(" ")[0];
-  const okMsg = () => setSent("ok", "Submitted", doneText(first), sayHiBtn());
+  const okMsg = () => setSent("ok", igMode() ? "One last tap" : "Submitted", doneText(first), sayHiBtn());
   if (S.sent && S.sent === S.code) return okMsg();
   if (sending) return;
   sending = true; setSent("sending", "Sending…", "Saving your answers.");
